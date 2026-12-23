@@ -926,6 +926,7 @@ function parseSaiMeta(u) {
   let insta = '';
   let mbti = '';
   let traits = [];
+  let wantUnivs = [];
   let friend = null;
   let height = null;
   let weight = null;
@@ -943,6 +944,7 @@ function parseSaiMeta(u) {
       if (obj.ig) insta = String(obj.ig).replace(/^@+/, '');
       if (obj.mbti) mbti = String(obj.mbti);
       if (Array.isArray(obj.tr)) traits = obj.tr;
+      if (Array.isArray(obj.wu)) wantUnivs = obj.wu;
       if (obj.h) height = Number(obj.h);
       if (obj.w) weight = Number(obj.w);
       if (obj.p) photo = String(obj.p);
@@ -964,7 +966,7 @@ function parseSaiMeta(u) {
   }
   const hasPriority = !!(height && weight && photo);
   const priorityScore = (height ? 1 : 0) + (weight ? 1 : 0) + (photo ? 2 : 0);
-  return { userType, targets, region, insta, mbti, traits, friend, height, weight, myFace, wantFaces, photo, hasPriority, priorityScore, cleanBio };
+  return { userType, targets, region, insta, mbti, traits, wantUnivs, friend, height, weight, myFace, wantFaces, photo, hasPriority, priorityScore, cleanBio };
 }
 function formatUserTypeLabel(t) {
   return t === 'non_student' ? '대학생 아님' : '대학생';
@@ -1284,6 +1286,7 @@ function renderDbTable() {
               <div><strong>${schoolDisp}</strong> · ${u.major} · ${bodyStats}</div>
               ${meta.insta ? `<div style="margin-top:2px;"><a href="https://instagram.com/${meta.insta}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700;text-decoration:none;">@${meta.insta}</a> <span style="font-size:12px;color:var(--ink-3);">(@s_ai.x1 DM 초대용)</span></div>` : ''}
               ${(meta.mbti || (meta.traits && meta.traits.length)) ? `<div style="margin-top:2px;color:var(--ink);font-size:13px;"><strong>${meta.mbti || 'MBTI 미선택'}</strong>${meta.traits && meta.traits.length ? ' · ' + meta.traits.join(', ') : ''}</div>` : ''}
+              ${(meta.wantUnivs && meta.wantUnivs.length) ? `<div style="margin-top:2px;color:var(--ink-2);font-size:12.5px;">희망 대학: <strong>${meta.wantUnivs.join(', ')}</strong></div>` : ''}
               ${meta.friend ? `<div style="margin-top:3px;padding:6px 8px;border-radius:8px;background:#eef6ff;color:#1d4ed8;font-size:12.5px;"><strong>동반 친구</strong> ${meta.friend.nick} (${meta.friend.age}세) · <a href="https://instagram.com/${meta.friend.ig}" target="_blank" rel="noopener" style="color:#1d4ed8;font-weight:700;">@${meta.friend.ig}</a></div>` : ''}
               <div style="margin-top:2px;">${meta.cleanBio || '-'}</div>
               <div style="margin-top:3px;font-size:12px;color:var(--ink-3);">성향 8문항: [${scoresStr}]</div>
@@ -1297,7 +1300,7 @@ function renderDbTable() {
 
 function downloadDbCsv() {
   const rows = getFilteredDbRows();
-  const header = ['id','nick','instagram','gender','age','user_type','target_types','region','school_or_region','major_or_job','mode','height_cm','weight_kg','mbti','traits','friend_info','has_photo','priority','avoid_major','avoid_school','bio','scores','is_demo'];
+  const header = ['id','nick','instagram','gender','age','user_type','target_types','region','school_or_region','major_or_job','mode','height_cm','weight_kg','want_univs','mbti','traits','friend_info','has_photo','priority','avoid_major','avoid_school','bio','scores','is_demo'];
   const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const lines = [header.join(',')];
   rows.forEach(u => {
@@ -1308,7 +1311,7 @@ function downloadDbCsv() {
       formatTargetsLabel(meta.targets),
       meta.region || '',
       String(u.school || '').replace('[비대학생] ', ''),
-      u.major, u.mode, meta.height || '', meta.weight || '', meta.mbti || '', (meta.traits || []).join('|'), meta.friend ? `${meta.friend.nick}(${meta.friend.age})/@${meta.friend.ig}` : '', meta.photo ? 'Y' : 'N', meta.hasPriority ? '우선' : '후순위', u.avoidMajor, u.avoidSchool,
+      u.major, u.mode, meta.height || '', meta.weight || '', (meta.wantUnivs || []).join('|'), meta.mbti || '', (meta.traits || []).join('|'), meta.friend ? `${meta.friend.nick}(${meta.friend.age})/@${meta.friend.ig}` : '', meta.photo ? 'Y' : 'N', meta.hasPriority ? '우선' : '후순위', u.avoidMajor, u.avoidSchool,
       meta.cleanBio,
       Array.isArray(u.scores) ? u.scores.join('|') : '',
       u.isDemo ? 'demo' : 'real'

@@ -891,23 +891,27 @@ textarea { min-height: 76px; resize: vertical; }
         </label>
 
         <div id="major-field" class="field">
-          <label class="field-label" for="f-major-select">학과·계열 선택</label>
-          <select class="input" id="f-major-select" onchange="onCustomMajor()">
-            <option value="">학과·계열 선택</option>
-              <option value="보건·의약·간호">보건·의약·간호</option>
-              <option value="통계·데이터·수학">통계·데이터·수학</option>
-              <option value="IT·컴퓨터·소프트웨어">IT·컴퓨터·소프트웨어</option>
-              <option value="공학계열">공학계열</option>
-              <option value="자연·과학계열">자연·과학계열</option>
-              <option value="경영·경제·회계">경영·경제·회계</option>
-              <option value="사회과학계열">사회과학계열</option>
-              <option value="인문·어문계열">인문·어문계열</option>
-              <option value="법학·행정계열">법학·행정계열</option>
-              <option value="교육·사범계열">교육·사범계열</option>
-              <option value="예체능계열">예체능계열</option>
-              <option value="__custom__">직접 입력</option>
-          </select>
-          <input class="input" id="f-major-custom" maxlength="24" placeholder="학과명 직접 입력" style="display:none;margin-top:6px;">
+          <label class="field-label" for="f-major-input">내 학과 (직접 입력)</label>
+          <input class="input" id="f-major-input" maxlength="24" placeholder="예: 간호학과, 경영학과, 통계학과">
+        </div>
+
+        <div class="field">
+          <span class="field-label">매칭돼도 괜찮은 대학교 (중복 선택 가능)</span>
+          <div class="chip-wrap" id="univ-chips">
+            <button type="button" class="face-chip selected" data-val="상관없음" onclick="toggleUniv('상관없음')">상관없음</button>
+            <button type="button" class="face-chip" data-val="창원대" onclick="toggleUniv('창원대')">창원대</button>
+            <button type="button" class="face-chip" data-val="경상국립대" onclick="toggleUniv('경상국립대')">경상국립대</button>
+            <button type="button" class="face-chip" data-val="경남대" onclick="toggleUniv('경남대')">경남대</button>
+            <button type="button" class="face-chip" data-val="인제대" onclick="toggleUniv('인제대')">인제대</button>
+            <button type="button" class="face-chip" data-val="마산대" onclick="toggleUniv('마산대')">마산대</button>
+            <button type="button" class="face-chip" data-val="창신대" onclick="toggleUniv('창신대')">창신대</button>
+            <button type="button" class="face-chip" data-val="창원문성대" onclick="toggleUniv('창원문성대')">창원문성대</button>
+            <button type="button" class="face-chip" data-val="진주보건대" onclick="toggleUniv('진주보건대')">진주보건대</button>
+            <button type="button" class="face-chip" data-val="부산대(양산·밀양)" onclick="toggleUniv('부산대(양산·밀양)')">부산대(양산·밀양)</button>
+            <button type="button" class="face-chip" data-val="거제대" onclick="toggleUniv('거제대')">거제대</button>
+            <button type="button" class="face-chip" data-val="연암공대" onclick="toggleUniv('연암공대')">연암공대</button>
+            <button type="button" class="face-chip" data-val="기타" onclick="toggleUniv('기타')">기타</button>
+          </div>
         </div>
 
         <div class="field">
@@ -1138,6 +1142,9 @@ const sb = (window.supabase && window.supabase.createClient)
 
 let selectedGender = 'M';
 let selectedTraits = new Set();
+    selectedUnivs = new Set(['상관없음']);
+    document.getElementById('univ-chips').querySelectorAll('.face-chip').forEach(b => b.classList.toggle('selected', b.dataset.val === '상관없음'));
+let selectedUnivs = new Set(['상관없음']);
 let selectedPhotoData = '';
 
 function goTab(name) {
@@ -1178,6 +1185,20 @@ function onCustomMajor() {
 function toggleFriend() {
   const on = document.getElementById('f-with-friend').checked;
   document.getElementById('friend-box').style.display = on ? 'block' : 'none';
+}
+
+function toggleUniv(val) {
+  if (val === '상관없음') {
+    selectedUnivs = new Set(['상관없음']);
+  } else {
+    selectedUnivs.delete('상관없음');
+    if (selectedUnivs.has(val)) selectedUnivs.delete(val);
+    else selectedUnivs.add(val);
+    if (selectedUnivs.size === 0) selectedUnivs.add('상관없음');
+  }
+  document.getElementById('univ-chips').querySelectorAll('.face-chip').forEach(btn => {
+    btn.classList.toggle('selected', selectedUnivs.has(btn.dataset.val));
+  });
 }
 
 function toggleTrait(val) {
@@ -1244,8 +1265,7 @@ async function handleApply(e) {
   const age = Number(document.getElementById('f-age').value);
   const region = document.getElementById('f-region').value;
   const avoidMajor = document.getElementById('f-avoid-major').checked;
-  const majorSel = document.getElementById('f-major-select').value;
-  const rawMajor = majorSel === '__custom__' ? document.getElementById('f-major-custom').value.trim() : majorSel;
+  const rawMajor = document.getElementById('f-major-input').value.trim();
   const instaId = document.getElementById('f-insta').value.trim().replace(/^@+/, '');
   const withFriend = document.getElementById('f-with-friend').checked;
   const frNick = document.getElementById('f-fr-nick').value.trim();
@@ -1267,7 +1287,7 @@ async function handleApply(e) {
     return;
   }
   if (avoidMajor && !rawMajor) {
-    err.textContent = '같은 학과 만나기 싫음 옵션을 켰다면 학과·계열을 선택해 주세요.';
+    err.textContent = '같은 학과 만나기 싫음 옵션을 켰다면 내 학과를 입력해 주세요.';
     err.style.display = 'block';
     return;
   }
@@ -1308,6 +1328,7 @@ async function handleApply(e) {
       h: heightVal,
       w: weightVal,
       p: selectedPhotoData || '',
+      wu: Array.from(selectedUnivs),
       fr: withFriend ? { nick: frNick, age: frAge, ig: frInsta } : null
     };
     const row = {
@@ -1331,6 +1352,8 @@ async function handleApply(e) {
     document.getElementById('done-insta').textContent = '@' + instaId;
     document.getElementById('apply-form').reset();
     selectedTraits = new Set();
+    selectedUnivs = new Set(['상관없음']);
+    document.getElementById('univ-chips').querySelectorAll('.face-chip').forEach(b => b.classList.toggle('selected', b.dataset.val === '상관없음'));
     document.getElementById('trait-chips').querySelectorAll('.face-chip').forEach(b => b.classList.remove('selected'));
     toggleAvoidMajor();
     toggleFriend();
