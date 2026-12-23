@@ -949,7 +949,7 @@ function parseSaiMeta(u) {
       if (Array.isArray(obj.wu)) wantUnivs = obj.wu;
       if (obj.mf === 'Y') matchedFlag = 'Y';
       if (obj.ma) matchedAt = String(obj.ma);
-      if (obj.h) height = Number(obj.h);
+      if (obj.h) height = String(obj.h);
       if (obj.w) weight = String(obj.w);
       if (obj.p) photo = String(obj.p);
       if (obj.fr && obj.fr.nick) friend = obj.fr;
@@ -960,7 +960,7 @@ function parseSaiMeta(u) {
       const obj = JSON.parse(m2[1]);
       if (obj.r) region = obj.r;
       if (obj.ig) insta = String(obj.ig).replace(/^@+/, '');
-      if (obj.h) height = Number(obj.h);
+      if (obj.h) height = String(obj.h);
       if (obj.w) weight = String(obj.w);
       if (obj.mf) myFace = String(obj.mf);
       if (Array.isArray(obj.wf)) wantFaces = obj.wf;
@@ -1260,7 +1260,7 @@ function renderDbTable() {
       ? `<img src="${meta.photo}" alt="사진" style="width:56px;height:56px;border-radius:10px;object-fit:cover;border:1px solid var(--line);flex-shrink:0;">`
       : '';
     const bodyStats = (meta.height || meta.weight)
-      ? `${meta.height ? meta.height + 'cm' : '키 미공개'} · ${meta.weight ? (/^\d+$/.test(String(meta.weight)) ? meta.weight + 'kg' : meta.weight) : '몸무게 미공개'}`
+      ? `${meta.height ? (/^\d+$/.test(String(meta.height)) ? meta.height + 'cm' : meta.height) : '키 미공개'} · ${meta.weight ? (/^\d+$/.test(String(meta.weight)) ? meta.weight + 'kg' : meta.weight) : '몸무게 미공개'}`
       : '키·몸무게 미공개';
     const faceLine = (meta.myFace || (meta.wantFaces && meta.wantFaces[0] !== '상관없음'))
       ? `내 얼굴상: ${meta.myFace || '미선택'} · 희망: ${(meta.wantFaces || ['상관없음']).join(', ')}`

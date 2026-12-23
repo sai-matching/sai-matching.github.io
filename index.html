@@ -1002,18 +1002,17 @@ textarea { min-height: 76px; resize: vertical; }
           <div class="field">
             <label class="field-label" for="f-height">키 (선택)</label>
             <select class="input" id="f-height">
-              <option value="">비공개</option>
-              <option value="145">145cm</option>
-              <option value="150">150cm</option>
-              <option value="155">155cm</option>
-              <option value="160">160cm</option>
-              <option value="165">165cm</option>
-              <option value="170">170cm</option>
-              <option value="175">175cm</option>
-              <option value="180">180cm</option>
-              <option value="185">185cm</option>
-              <option value="190">190cm</option>
-              <option value="195">195cm</option>
+              <option value="" selected>비공개</option>
+              <option value="150cm 미만">150cm 미만</option>
+              <option value="150~155cm">150~155cm</option>
+              <option value="155~160cm">155~160cm</option>
+              <option value="160~165cm">160~165cm</option>
+              <option value="165~170cm">165~170cm</option>
+              <option value="170~175cm">170~175cm</option>
+              <option value="175~180cm">175~180cm</option>
+              <option value="180~185cm">180~185cm</option>
+              <option value="185~190cm">185~190cm</option>
+              <option value="190cm 이상">190cm 이상</option>
             </select>
           </div>
           <div class="field">
@@ -1274,7 +1273,7 @@ async function handleApply(e) {
   const frAge = Number(document.getElementById('f-fr-age').value);
   const frInsta = document.getElementById('f-fr-insta').value.trim().replace(/^@+/, '');
   const mbti = document.getElementById('f-mbti').value;
-  const heightVal = document.getElementById('f-height').value ? Number(document.getElementById('f-height').value) : null;
+  const heightVal = document.getElementById('f-height').value || null;
   const weightVal = document.getElementById('f-weight').value || null;
   const consent = document.getElementById('f-consent').checked;
 
