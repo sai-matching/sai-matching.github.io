@@ -687,8 +687,7 @@ textarea { min-height: 76px; resize: vertical; }
       <div class="segmented" id="db-filter" style="margin-bottom:12px;">
         <button type="button" class="seg-btn selected" data-val="all" onclick="setDbFilter('all')">전체</button>
         <button type="button" class="seg-btn" data-val="real" onclick="setDbFilter('real')">실제</button>
-        <button type="button" class="seg-btn" data-val="student" onclick="setDbFilter('student')">대학생</button>
-        <button type="button" class="seg-btn" data-val="non_student" onclick="setDbFilter('non_student')">비대학생</button>
+        <button type="button" class="seg-btn" data-val="priority" onclick="setDbFilter('priority')">우선매칭</button>
       </div>
 
       <div id="db-list"></div>
@@ -796,6 +795,7 @@ function parseSaiMeta(u) {
   let region = userType === 'non_student' ? String(u.school || '').replace('[비대학생] ', '') : '';
   let height = null;
   let weight = null;
+  let insta = '';
   let myFace = '';
   let wantFaces = ['상관없음'];
   let photo = '';
@@ -810,6 +810,7 @@ function parseSaiMeta(u) {
       if (obj.r) region = obj.r;
       if (obj.h) height = Number(obj.h);
       if (obj.w) weight = Number(obj.w);
+      if (obj.ig) insta = String(obj.ig).replace(/^@+/, '');
       if (obj.mf) myFace = String(obj.mf);
       if (Array.isArray(obj.wf) && obj.wf.length) wantFaces = obj.wf;
       if (obj.p) photo = String(obj.p);
@@ -826,7 +827,7 @@ function parseSaiMeta(u) {
   }
   const hasPriority = !!(height && weight && photo);
   const priorityScore = (height ? 1 : 0) + (weight ? 1 : 0) + (photo ? 2 : 0);
-  return { userType, targets, region, height, weight, myFace, wantFaces, photo, hasPriority, priorityScore, cleanBio };
+  return { userType, targets, region, insta, height, weight, myFace, wantFaces, photo, hasPriority, priorityScore, cleanBio };
 }
 function formatUserTypeLabel(t) {
   return t === 'non_student' ? '대학생 아님' : '대학생';
@@ -1063,10 +1064,9 @@ function getFilteredDbRows() {
   return stateApplicants.filter(u => {
     const meta = parseSaiMeta(u);
     if (dbFilter === 'real' && u.isDemo) return false;
-    if (dbFilter === 'student' && meta.userType !== 'student') return false;
-    if (dbFilter === 'non_student' && meta.userType !== 'non_student') return false;
+    if (dbFilter === 'priority' && !meta.hasPriority) return false;
     if (q) {
-      const hay = [u.nick, u.school, u.major, meta.region, meta.cleanBio, u.mode, formatUserTypeLabel(meta.userType), formatTargetsLabel(meta.targets)].join(' ').toLowerCase();
+      const hay = [u.nick, u.school, u.major, meta.region, meta.insta, meta.cleanBio, u.mode, formatUserTypeLabel(meta.userType), formatTargetsLabel(meta.targets)].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -1145,6 +1145,7 @@ function renderDbTable() {
             </div>
             <div style="font-size:13.5px;color:var(--ink-2);line-height:1.45;">
               <div><strong>${schoolDisp}</strong> · ${u.major} · ${bodyStats}</div>
+              ${meta.insta ? `<div style="margin-top:2px;"><a href="https://instagram.com/${meta.insta}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700;text-decoration:none;">@${meta.insta}</a> <span style="font-size:12px;color:var(--ink-3);">(@eidn.x1 DM 초대용)</span></div>` : ''}
               ${faceLine ? `<div style="margin-top:2px;color:var(--blue);font-size:13px;">${faceLine}</div>` : ''}
               <div style="margin-top:2px;">${meta.cleanBio || '-'}</div>
               <div style="margin-top:3px;font-size:12px;color:var(--ink-3);">성향 8문항: [${scoresStr}]</div>
@@ -1158,13 +1159,13 @@ function renderDbTable() {
 
 function downloadDbCsv() {
   const rows = getFilteredDbRows();
-  const header = ['id','nick','gender','age','user_type','target_types','region','school_or_region','major_or_job','mode','height_cm','weight_kg','my_face','want_faces','has_photo','priority','avoid_major','avoid_school','bio','scores','is_demo'];
+  const header = ['id','nick','instagram','gender','age','user_type','target_types','region','school_or_region','major_or_job','mode','height_cm','weight_kg','my_face','want_faces','has_photo','priority','avoid_major','avoid_school','bio','scores','is_demo'];
   const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const lines = [header.join(',')];
   rows.forEach(u => {
     const meta = parseSaiMeta(u);
     lines.push([
-      u.id, u.nick, u.gender, u.age,
+      u.id, u.nick, meta.insta ? '@' + meta.insta : '', u.gender, u.age,
       formatUserTypeLabel(meta.userType),
       formatTargetsLabel(meta.targets),
       meta.region || '',
