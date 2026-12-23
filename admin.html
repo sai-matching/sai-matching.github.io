@@ -681,12 +681,28 @@ async function handleAdminLogin(e) {
   e.preventDefault();
   const id = document.getElementById('g-id').value.trim();
   const pw = document.getElementById('g-pw').value;
+  const er = document.getElementById('gate-err');
+  er.style.display = 'none';
+
+  // 이메일 형식이면 Supabase Auth(실제 DB 보안 로그인) 사용
+  if (id.includes('@') && typeof sb !== 'undefined' && sb && sb.auth) {
+    const { data, error } = await sb.auth.signInWithPassword({ email: id, password: pw });
+    if (error || !data || !data.session) {
+      er.textContent = 'Supabase 관리자 로그인에 실패했어요. 이메일·비밀번호를 확인해 주세요.';
+      er.style.display = 'block';
+      return;
+    }
+    sessionStorage.setItem('sai_admin_ok', '1');
+    unlockAdminGate();
+    if (typeof loadFromSupabase === 'function') await loadFromSupabase();
+    return;
+  }
+
   const h = await sha256Hex('sai-salt-v1:' + pw);
   if (id === ADMIN_USER && h === ADMIN_PW_HASH) {
     sessionStorage.setItem('sai_admin_ok', '1');
     unlockAdminGate();
   } else {
-    const er = document.getElementById('gate-err');
     er.textContent = '아이디 또는 비밀번호가 맞지 않아요.';
     er.style.display = 'block';
   }
