@@ -1949,7 +1949,10 @@ function univPrefsCompatible(aMeta, bMeta) {
 function smartPairScore3v3(a, b) {
   const am = parseSaiMeta(a);
   const bm = parseSaiMeta(b);
-  const pSim = personalitySimilarity(am.traits, bm.traits) * 60; // 0~60점
+  const rawSim = personalitySimilarity(am.traits, bm.traits);
+  // 60% 유사도를 최적점(만점 60점)으로 설정: 너무 똑같거나(100%) 정반대(0%)면 완만하게 감점
+  const pFit = Math.max(0, 1 - Math.abs(rawSim - 0.60) / 0.60);
+  const pSim = pFit * 60; // 0~60점
   const mScore = mbtiBonus(am.mbti, bm.mbti); // 0~12점
   const uScore = univPrefsCompatible(am, bm); // 0~18점
   const ageDiff = Math.abs(Number(a.age || 23) - Number(b.age || 23));
@@ -1969,7 +1972,7 @@ function lockAdminTo3v3() {
     const banner = document.createElement('div');
     banner.id = 'sai-3v3-banner';
     banner.style.cssText = 'background:#eff6ff;color:#1d4ed8;border-radius:12px;padding:12px 14px;font-size:13px;font-weight:700;margin-bottom:12px;line-height:1.5;';
-    banner.innerHTML = '3:3 전용 스마트 매칭 활성 · 희망 대학교 + 나이 ±3살 + 같은 학과 제외 + <strong>성격 유사어 클러스터링</strong> 적용';
+    banner.innerHTML = '3:3 전용 매칭 (1:1·2:2 제외) · 희망 대학교 + 나이 ±3살 + 같은 학과 제외 + <strong>성격 60% 유사도 최적점</strong>';
     matchSec.prepend(banner);
   }
 }
