@@ -1015,22 +1015,12 @@ textarea { min-height: 76px; resize: vertical; }
           <div class="field">
             <label class="field-label" for="f-weight">몸무게 (선택)</label>
             <select class="input" id="f-weight">
-              <option value="">비공개</option>
-              <option value="40">40kg</option>
-              <option value="45">45kg</option>
-              <option value="50">50kg</option>
-              <option value="55">55kg</option>
-              <option value="60">60kg</option>
-              <option value="65">65kg</option>
-              <option value="70">70kg</option>
-              <option value="75">75kg</option>
-              <option value="80">80kg</option>
-              <option value="85">85kg</option>
-              <option value="90">90kg</option>
-              <option value="95">95kg</option>
-              <option value="100">100kg</option>
-              <option value="105">105kg</option>
-              <option value="110">110kg</option>
+              <option value="" selected>비공개</option>
+              <option value="마른 편">마른 편</option>
+              <option value="슬림한 편">슬림한 편</option>
+              <option value="보통">보통</option>
+              <option value="탄탄·건장한 편">탄탄·건장한 편</option>
+              <option value="통통한 편">통통한 편</option>
             </select>
           </div>
         </div>
@@ -1256,7 +1246,7 @@ async function handleApply(e) {
   const frInsta = document.getElementById('f-fr-insta').value.trim().replace(/^@+/, '');
   const mbti = document.getElementById('f-mbti').value;
   const heightVal = document.getElementById('f-height').value ? Number(document.getElementById('f-height').value) : null;
-  const weightVal = document.getElementById('f-weight').value ? Number(document.getElementById('f-weight').value) : null;
+  const weightVal = document.getElementById('f-weight').value || null;
   const consent = document.getElementById('f-consent').checked;
 
   if (!nick || !/^[가-힣]+$/.test(nick)) {
