@@ -683,63 +683,41 @@ textarea { min-height: 76px; resize: vertical; }
 .step-title { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
 .step-desc { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
 </style>
+<style>
+.friend-card {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 8px;
+}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <div class="app">
   <header class="header">
     <div class="header-brand">사이</div>
-    <span class="header-badge">오픈 이벤트 무료</span>
+    <span class="header-badge">경남권 3:3 무료</span>
   </header>
 
-  <!-- HOME (사용자용: 통계·DB 상태 노출 없음) -->
+  <!-- HOME -->
   <section id="view-home" class="view active">
     <div class="section">
-      <h1 class="h-hero">갈등 대신 대화로,<br>말이 통하는 사람 만나기</h1>
-      <p class="h-sub">대학생 전용! 대화 성향과 희망 조건으로 겹치지 않게 매칭하고, 완료 시 <strong>@eidn.x1</strong> 계정으로 인스타 DM 방을 열어 드려요.</p>
+      <h1 class="h-hero">경남권 대학생 3:3,<br>부담 없이 6명이서 만나기</h1>
+      <p class="h-sub">같은 학과는 빼고, MBTI와 성격이 잘 맞는 조합으로 매칭해 드려요. 친구랑 같이 나갈 수도 있고, 매칭되면 <strong>@eidn.x1</strong> 계정으로 인스타 DM 방을 열어 드려요.</p>
       <div class="stack">
-        <button class="btn btn-primary" onclick="goTab('apply')">무료로 신청하기</button>
+        <button class="btn btn-primary" onclick="goTab('apply')">3:3 무료로 신청하기</button>
         <button class="btn btn-gray" onclick="goTab('guide')">어떻게 진행되나요?</button>
       </div>
     </div>
 
-    <div class="section-tight">
-      <button class="list-row" onclick="pickModeAndApply('1:1')">
-        <div>
-          <div class="row-title">1:1 대화</div>
-          <div class="row-sub">가장 잘 맞는 한 사람과 차분하게</div>
-        </div>
-        <div class="row-right">
-          <span class="pill pill-blue">신청</span>
-          <span class="chevron">›</span>
-        </div>
-      </button>
-      <button class="list-row" onclick="pickModeAndApply('2:2')">
-        <div>
-          <div class="row-title">2:2 밥약·카페</div>
-          <div class="row-sub">둘둘 모여 부담 없이 가볍게</div>
-        </div>
-        <div class="row-right">
-          <span class="pill pill-blue">신청</span>
-          <span class="chevron">›</span>
-        </div>
-      </button>
-      <button class="list-row" onclick="pickModeAndApply('3:3')">
-        <div>
-          <div class="row-title">3:3 그룹 밋업</div>
-          <div class="row-sub">다양한 학교·학과와 함께</div>
-        </div>
-        <div class="row-right">
-          <span class="pill pill-blue">신청</span>
-          <span class="chevron">›</span>
-        </div>
-      </button>
-    </div>
-
-    <div class="section-tight" style="padding:16px 20px;">
-      <div style="font-size:13.5px;color:var(--ink-2);line-height:1.55;">
-        <strong style="color:var(--ink);">겹침 방지 기본 적용</strong><br>
-        같은 학교·학과나 이전 회차에서 만났던 사람은 자동으로 제외하고 매칭해 드려요.
+    <div class="section-tight" style="padding:18px 20px;">
+      <div style="font-size:14.5px;font-weight:700;color:var(--ink);margin-bottom:6px;">3:3 미팅 포인트</div>
+      <div style="font-size:13.5px;color:var(--ink-2);line-height:1.6;">
+        · <strong>경남권 대학생 전용</strong> (창원·마산·진해·진주·김해 등)<br>
+        · <strong>같은 학과 제외</strong> 가능 & 친구 동반 신청 지원<br>
+        · 오픈 이벤트 무료 · <strong>@eidn.x1</strong> 인스타 DM 방 개설
       </div>
     </div>
   </section>
@@ -748,9 +726,9 @@ textarea { min-height: 76px; resize: vertical; }
   <section id="view-apply" class="view">
     <div id="apply-done" class="section done-box" style="display:none;">
       <div class="done-check">✓</div>
-      <h2 class="h-title" style="margin-bottom:8px;">신청이 접수되었어요!</h2>
+      <h2 class="h-title" style="margin-bottom:8px;">3:3 신청이 접수되었어요!</h2>
       <p class="h-sub" style="margin-bottom:20px;">
-        <strong id="done-nick"></strong> 님의 정보와 대화 성향 응답을 안전하게 저장했어요.<br>
+        <strong id="done-nick"></strong> 님의 정보 저장을 마쳤어요.<br>
         매칭이 완료되면 <strong>@eidn.x1</strong> 계정으로 <strong id="done-insta"></strong> 님을 DM 방에 초대해 드릴게요!
       </p>
       <div class="stack">
@@ -796,147 +774,152 @@ textarea { min-height: 76px; resize: vertical; }
         <div class="field">
           <span class="field-label">성별</span>
           <div class="segmented" id="gender-chips">
-            <button type="button" class="seg-btn selected" data-val="M" onclick="selectChip('gender','M')">남성</button>
-            <button type="button" class="seg-btn" data-val="F" onclick="selectChip('gender','F')">여성</button>
+            <button type="button" class="seg-btn selected" data-val="M" onclick="selectGender('M')">남성</button>
+            <button type="button" class="seg-btn" data-val="F" onclick="selectGender('F')">여성</button>
           </div>
         </div>
 
         <div class="field">
-          <label class="field-label" for="f-common-region">만남 희망 지역</label>
-          <select class="input" id="f-common-region" required>
+          <label class="field-label" for="f-region">만남 희망 지역 (경남권)</label>
+          <select class="input" id="f-region" required>
             <option value="">지역 선택</option>
-            <option value="서울">서울</option>
-            <option value="경기">경기</option>
-            <option value="인천">인천</option>
-            <option value="부산">부산</option>
             <option value="창원">창원</option>
+            <option value="마산">마산</option>
+            <option value="진해">진해</option>
             <option value="진주">진주</option>
             <option value="김해">김해</option>
+            <option value="거제">거제</option>
+            <option value="양산">양산</option>
+            <option value="통영">통영</option>
+            <option value="밀양">밀양</option>
+            <option value="사천">사천</option>
             <option value="경남 기타">경남 기타</option>
-            <option value="대구">대구</option>
-            <option value="경북">경북</option>
-            <option value="울산">울산</option>
-            <option value="대전">대전</option>
-            <option value="세종">세종</option>
-            <option value="충남">충남</option>
-            <option value="충북">충북</option>
-            <option value="광주">광주</option>
-            <option value="전남">전남</option>
-            <option value="전북">전북</option>
-            <option value="강원">강원</option>
-            <option value="제주">제주</option>
           </select>
         </div>
 
-        <div id="student-section">
-          <label class="toggle-row" style="margin-bottom:8px;">
-            <div>
-              <div class="toggle-text">같은 대학 만나기 싫음</div>
-              <div class="toggle-sub">끄면 학교 선택 없이 ‘대학생’으로만 간편 접수돼요</div>
-            </div>
-            <input type="checkbox" id="f-avoid-school" checked onchange="toggleAvoidSchool()">
-          </label>
-
-          <div id="student-fields">
-            <div class="grid-2">
-              <div class="field">
-                <label class="field-label" for="f-school-select">대학교 선택</label>
-                <select class="input" id="f-school-select" onchange="onCustomSelect('school')">
-                  <option value="">대학교 선택</option>
-                <option value="창원대학교">창원대학교</option>
-                <option value="경남대학교">경남대학교</option>
-                <option value="경상국립대학교">경상국립대학교</option>
-                <option value="부산대학교">부산대학교</option>
-                <option value="부경대학교">부경대학교</option>
-                <option value="동아대학교">동아대학교</option>
-                <option value="경북대학교">경북대학교</option>
-                <option value="영남대학교">영남대학교</option>
-                <option value="울산대학교">울산대학교</option>
-                <option value="서울대학교">서울대학교</option>
-                <option value="연세대학교">연세대학교</option>
-                <option value="고려대학교">고려대학교</option>
-                <option value="성균관대학교">성균관대학교</option>
-                <option value="서강대학교">서강대학교</option>
-                <option value="한양대학교">한양대학교</option>
-                <option value="중앙대학교">중앙대학교</option>
-                <option value="경희대학교">경희대학교</option>
-                <option value="한국외국어대학교">한국외국어대학교</option>
-                <option value="서울시립대학교">서울시립대학교</option>
-                <option value="이화여자대학교">이화여자대학교</option>
-                <option value="건국대학교">건국대학교</option>
-                <option value="동국대학교">동국대학교</option>
-                <option value="홍익대학교">홍익대학교</option>
-                <option value="숙명여자대학교">숙명여자대학교</option>
-                <option value="국민대학교">국민대학교</option>
-                <option value="숭실대학교">숭실대학교</option>
-                <option value="세종대학교">세종대학교</option>
-                <option value="인하대학교">인하대학교</option>
-                <option value="아주대학교">아주대학교</option>
-                <option value="충남대학교">충남대학교</option>
-                <option value="전남대학교">전남대학교</option>
-                <option value="전북대학교">전북대학교</option>
-                <option value="강원대학교">강원대학교</option>
-                <option value="제주대학교">제주대학교</option>
-                <option value="KAIST">KAIST</option>
-                <option value="POSTECH">POSTECH</option>
-                <option value="__custom__">직접 입력</option>
-                </select>
-                <input class="input" id="f-school-custom" maxlength="24" placeholder="학교명 직접 입력" style="display:none;margin-top:6px;">
-              </div>
-              <div class="field">
-                <label class="field-label" for="f-major-select">학과·계열 선택</label>
-                <select class="input" id="f-major-select" onchange="onCustomSelect('major')">
-                  <option value="">학과·계열 선택</option>
-                <option value="보건·의약·간호">보건·의약·간호</option>
-                <option value="통계·데이터·수학">통계·데이터·수학</option>
-                <option value="IT·컴퓨터·소프트웨어">IT·컴퓨터·소프트웨어</option>
-                <option value="공학계열">공학계열</option>
-                <option value="자연·과학계열">자연·과학계열</option>
-                <option value="경영·경제·회계">경영·경제·회계</option>
-                <option value="사회과학계열">사회과학계열</option>
-                <option value="인문·어문계열">인문·어문계열</option>
-                <option value="법학·행정계열">법학·행정계열</option>
-                <option value="교육·사범계열">교육·사범계열</option>
-                <option value="예체능계열">예체능계열</option>
-                <option value="__custom__">직접 입력</option>
-                </select>
-                <input class="input" id="f-major-custom" maxlength="24" placeholder="학과명 직접 입력" style="display:none;margin-top:6px;">
-              </div>
-            </div>
-            <label class="toggle-row">
-              <div>
-                <div class="toggle-text">같은 학과도 제외</div>
-                <div class="toggle-sub">동일 학교·학과 사람은 매칭하지 않아요</div>
-              </div>
-              <input type="checkbox" id="f-avoid-major" checked>
-            </label>
+        <label class="toggle-row" style="margin-bottom:8px;">
+          <div>
+            <div class="toggle-text">같은 학과 만나기 싫음</div>
+            <div class="toggle-sub">6명이서 만나는 3:3이라 학교는 겹칠 수 있어요</div>
           </div>
+          <input type="checkbox" id="f-avoid-major" checked onchange="toggleAvoidMajor()">
+        </label>
+
+        <div id="major-field" class="field">
+          <label class="field-label" for="f-major-select">학과·계열 선택</label>
+          <select class="input" id="f-major-select" onchange="onCustomMajor()">
+            <option value="">학과·계열 선택</option>
+              <option value="보건·의약·간호">보건·의약·간호</option>
+              <option value="통계·데이터·수학">통계·데이터·수학</option>
+              <option value="IT·컴퓨터·소프트웨어">IT·컴퓨터·소프트웨어</option>
+              <option value="공학계열">공학계열</option>
+              <option value="자연·과학계열">자연·과학계열</option>
+              <option value="경영·경제·회계">경영·경제·회계</option>
+              <option value="사회과학계열">사회과학계열</option>
+              <option value="인문·어문계열">인문·어문계열</option>
+              <option value="법학·행정계열">법학·행정계열</option>
+              <option value="교육·사범계열">교육·사범계열</option>
+              <option value="예체능계열">예체능계열</option>
+              <option value="__custom__">직접 입력</option>
+          </select>
+          <input class="input" id="f-major-custom" maxlength="24" placeholder="학과명 직접 입력" style="display:none;margin-top:6px;">
         </div>
 
         <div class="field">
           <label class="field-label" for="f-insta">인스타그램 아이디 (필수 · 매칭 연락용)</label>
           <input class="input" id="f-insta" required maxlength="31" placeholder="예: sai_official (@ 제외)" oninput="filterInsta(this)">
-          <p class="hint-note">매칭이 완료되면 <strong>@eidn.x1</strong> 계정으로 매칭된 분들끼리 인스타 DM 방을 파 드려요. DM 수신을 허용해 주세요!</p>
+          <p class="hint-note">매칭 완료 시 <strong>@eidn.x1</strong> 계정으로 인스타 DM 방을 파 드려요. DM 수신을 허용해 주세요!</p>
         </div>
 
-        <div class="field">
-          <span class="field-label">원하는 만남 형태</span>
-          <div class="segmented" id="mode-chips">
-            <button type="button" class="seg-btn selected" data-val="1:1" onclick="selectChip('mode','1:1')">1:1</button>
-            <button type="button" class="seg-btn" data-val="2:2" onclick="selectChip('mode','2:2')">2:2</button>
-            <button type="button" class="seg-btn" data-val="3:3" onclick="selectChip('mode','3:3')">3:3</button>
+        <label class="toggle-row" style="margin-top:6px;">
+          <div>
+            <div class="toggle-text">친구랑 같이 나갈래요</div>
+            <div class="toggle-sub">켜면 친구 정보까지 한 번에 함께 신청돼요</div>
           </div>
-        </div>
+          <input type="checkbox" id="f-with-friend" onchange="toggleFriend()">
+        </label>
 
-        <div class="field">
-          <label class="field-label" for="f-bio">한 줄 소개 (선택)</label>
-          <textarea class="textarea" id="f-bio" maxlength="100" placeholder="평소 좋아하거나 나누고 싶은 대화 주제"></textarea>
+        <div id="friend-box" class="friend-card" style="display:none;">
+          <div style="font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:10px;">같이 나갈 친구 정보</div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="f-fr-nick">친구 닉네임 (한글만)</label>
+              <input class="input" id="f-fr-nick" maxlength="10" placeholder="예: 햇살강아지" oninput="filterKoreanNick(this)">
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-fr-age">친구 나이</label>
+              <select class="input" id="f-fr-age">
+              <option value="19">19세</option>
+              <option value="20">20세</option>
+              <option value="21">21세</option>
+              <option value="22">22세</option>
+              <option value="23" selected>23세</option>
+              <option value="24">24세</option>
+              <option value="25">25세</option>
+              <option value="26">26세</option>
+              <option value="27">27세</option>
+              <option value="28">28세</option>
+              <option value="29">29세</option>
+              <option value="30">30세</option>
+              <option value="31">31세</option>
+              <option value="32">32세</option>
+              <option value="33">33세</option>
+              <option value="34">34세</option>
+              <option value="35">35세</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label class="field-label" for="f-fr-insta">친구 인스타그램 아이디</label>
+            <input class="input" id="f-fr-insta" maxlength="31" placeholder="예: friend_insta (@ 제외)" oninput="filterInsta(this)">
+          </div>
         </div>
       </div>
 
       <div class="section">
-        <h2 class="h-title">프로필 & 얼굴상 (선택)</h2>
-        <p class="hint-note" style="margin:-8px 0 14px;">키·몸무게·사진은 공개하지 않아도 되지만, <strong>미등록 시 매칭 후순위</strong>로 배정돼요.</p>
+        <h2 class="h-title">성격 & MBTI</h2>
+        <div class="field">
+          <label class="field-label" for="f-mbti">MBTI</label>
+          <select class="input" id="f-mbti">
+            <option value="">MBTI 선택 (선택 안 함)</option>
+              <option value="ISTJ">ISTJ</option>
+              <option value="ISFJ">ISFJ</option>
+              <option value="INFJ">INFJ</option>
+              <option value="INTJ">INTJ</option>
+              <option value="ISTP">ISTP</option>
+              <option value="ISFP">ISFP</option>
+              <option value="INFP">INFP</option>
+              <option value="INTP">INTP</option>
+              <option value="ESTP">ESTP</option>
+              <option value="ESFP">ESFP</option>
+              <option value="ENFP">ENFP</option>
+              <option value="ENTP">ENTP</option>
+              <option value="ESTJ">ESTJ</option>
+              <option value="ESFJ">ESFJ</option>
+              <option value="ENFJ">ENFJ</option>
+              <option value="ENTJ">ENTJ</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <span class="field-label">내 성격 키워드 (중복 선택 가능)</span>
+          <div class="chip-wrap" id="trait-chips">
+            <button type="button" class="face-chip" data-val="활발함" onclick="toggleTrait('활발함')">활발함</button>
+            <button type="button" class="face-chip" data-val="차분함" onclick="toggleTrait('차분함')">차분함</button>
+            <button type="button" class="face-chip" data-val="유머러스" onclick="toggleTrait('유머러스')">유머러스</button>
+            <button type="button" class="face-chip" data-val="배려심" onclick="toggleTrait('배려심')">배려심</button>
+            <button type="button" class="face-chip" data-val="경청잘함" onclick="toggleTrait('경청잘함')">경청잘함</button>
+            <button type="button" class="face-chip" data-val="리드하는편" onclick="toggleTrait('리드하는편')">리드하는편</button>
+            <button type="button" class="face-chip" data-val="솔직담백" onclick="toggleTrait('솔직담백')">솔직담백</button>
+            <button type="button" class="face-chip" data-val="다정함" onclick="toggleTrait('다정함')">다정함</button>
+            <button type="button" class="face-chip" data-val="계획적" onclick="toggleTrait('계획적')">계획적</button>
+            <button type="button" class="face-chip" data-val="즉흥적" onclick="toggleTrait('즉흥적')">즉흥적</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="h-title">키 · 몸무게 · 사진 (선택)</h2>
+        <p class="hint-note" style="margin:-8px 0 14px;">공개하지 않아도 되지만, <strong>미등록 시 매칭 후순위</strong>로 배정돼요.</p>
 
         <div class="grid-2">
           <div class="field">
@@ -979,7 +962,7 @@ textarea { min-height: 76px; resize: vertical; }
           </div>
         </div>
 
-        <div class="field">
+        <div class="field" style="margin-bottom:0;">
           <span class="field-label">본인 사진 (선택)</span>
           <div class="photo-box">
             <img id="photo-preview" class="photo-preview" style="display:none;" alt="업로드 미리보기">
@@ -991,53 +974,19 @@ textarea { min-height: 76px; resize: vertical; }
             <p class="hint-note"><strong>본인 얼굴이 잘 나온 사진일수록 매칭 확률이 올라가요!</strong><br>안 올려도 되지만, 미등록 시 매칭 후순위가 돼요.</p>
           </div>
         </div>
-
-        <div class="field">
-          <span class="field-label">내 얼굴상</span>
-          <div class="chip-wrap" id="my-face-chips">
-            <button type="button" class="face-chip" data-val="강아지상" onclick="selectMyFace('강아지상')">강아지상</button>
-            <button type="button" class="face-chip" data-val="고양이상" onclick="selectMyFace('고양이상')">고양이상</button>
-            <button type="button" class="face-chip" data-val="여우상" onclick="selectMyFace('여우상')">여우상</button>
-            <button type="button" class="face-chip" data-val="토끼상" onclick="selectMyFace('토끼상')">토끼상</button>
-            <button type="button" class="face-chip" data-val="곰돌이상" onclick="selectMyFace('곰돌이상')">곰돌이상</button>
-            <button type="button" class="face-chip" data-val="사슴상" onclick="selectMyFace('사슴상')">사슴상</button>
-            <button type="button" class="face-chip" data-val="공룡상" onclick="selectMyFace('공룡상')">공룡상</button>
-            <button type="button" class="face-chip selected" data-val="" onclick="selectMyFace('')">선택 안 함</button>
-          </div>
-        </div>
-
-        <div class="field" style="margin-bottom:0;">
-          <span class="field-label">원하는 얼굴상 (중복 선택 가능)</span>
-          <div class="chip-wrap" id="want-face-chips">
-            <button type="button" class="face-chip" data-val="강아지상" onclick="toggleWantFace('강아지상')">강아지상</button>
-            <button type="button" class="face-chip" data-val="고양이상" onclick="toggleWantFace('고양이상')">고양이상</button>
-            <button type="button" class="face-chip" data-val="여우상" onclick="toggleWantFace('여우상')">여우상</button>
-            <button type="button" class="face-chip" data-val="토끼상" onclick="toggleWantFace('토끼상')">토끼상</button>
-            <button type="button" class="face-chip" data-val="곰돌이상" onclick="toggleWantFace('곰돌이상')">곰돌이상</button>
-            <button type="button" class="face-chip" data-val="사슴상" onclick="toggleWantFace('사슴상')">사슴상</button>
-            <button type="button" class="face-chip" data-val="공룡상" onclick="toggleWantFace('공룡상')">공룡상</button>
-            <button type="button" class="face-chip selected" data-val="상관없음" onclick="toggleWantFace('상관없음')">상관없음</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="section">
-        <h2 class="h-title">대화 성향 8문항</h2>
-        <p class="h-caption" style="margin:-8px 0 12px;">1~5점 중 평소 나에 가까운 숫자를 눌러 주세요.</p>
-        <div id="survey-container"></div>
       </div>
 
       <div class="section-tight">
         <label class="toggle-row">
           <div>
             <div class="toggle-text">(필수) 매칭 정보 제공 동의</div>
-            <div class="toggle-sub">닉네임·지역·학교/학과(선택 시)·성향 응답과 매칭 시 인스타 아이디가 @eidn.x1 DM 방 개설에 사용됩니다</div>
+            <div class="toggle-sub">닉네임·지역·학과(선택 시)·성격/MBTI와 매칭 시 인스타 아이디가 @eidn.x1 DM 방 개설에 사용됩니다</div>
           </div>
           <input type="checkbox" id="f-consent" required>
         </label>
       </div>
 
-      <button type="submit" id="btn-submit" class="btn btn-primary" style="margin-top:4px;">오픈 이벤트 무료 신청</button>
+      <button type="submit" id="btn-submit" class="btn btn-primary" style="margin-top:4px;">3:3 무료 신청하기</button>
     </form>
   </section>
 
@@ -1048,32 +997,23 @@ textarea { min-height: 76px; resize: vertical; }
       <div class="step-item">
         <span class="step-num">1</span>
         <div>
-          <div class="step-title">신청서 & 8문항 작성</div>
-          <div class="step-desc">닉네임, 학교·학과, 원하는 인원(1:1·2:2·3:3)과 대화 성향을 1분 만에 입력해요.</div>
+          <div class="step-title">30초 신청 (혼자 또는 친구와)</div>
+          <div class="step-desc">경남권 지역, MBTI·성격 키워드, 인스타 아이디를 입력해요. 친구랑 같이 나갈 수도 있어요.</div>
         </div>
       </div>
       <div class="step-item">
         <span class="step-num">2</span>
         <div>
-          <div class="step-title">겹침 없는 알고리즘 매칭</div>
-          <div class="step-desc">이전 회차 중복·같은 학과 겹침을 제외하고 성향 유사도가 높은 조합으로 연결해요.</div>
+          <div class="step-title">같은 학과 없는 3:3 매칭</div>
+          <div class="step-desc">같은 학과 겹침과 이전 회차 중복을 빼고, 키·몸무게·사진을 입력한 분부터 우선 매칭해요.</div>
         </div>
       </div>
       <div class="step-item">
         <span class="step-num">3</span>
         <div>
           <div class="step-title">@eidn.x1 인스타 DM 방 개설</div>
-          <div class="step-desc">매칭이 완료되면 공식 계정 <strong>@eidn.x1</strong> 에서 매칭된 분들끼리 DM 방을 바로 만들어 드려요.</div>
+          <div class="step-desc">매칭이 확정되면 공식 계정 <strong>@eidn.x1</strong> 에서 6명 DM 방을 열어 드려요.</div>
         </div>
-      </div>
-    </div>
-
-    <div class="section-tight" style="padding:18px 20px;">
-      <div style="font-size:14px;font-weight:700;margin-bottom:6px;">안내 사항</div>
-      <div style="font-size:13.5px;color:var(--ink-2);line-height:1.55;">
-        · 오픈 이벤트 기간에는 신청비 없이 무료로 운영돼요.<br>
-        · 대학생 전용으로 운영되며, 연락은 공식 인스타 계정(@eidn.x1) DM으로만 진행돼요.<br>
-        · 신청 완료 후 수정이 필요하면 같은 닉네임으로 다시 문의해 주세요.
       </div>
     </div>
   </section>
@@ -1105,25 +1045,9 @@ const sb = (window.supabase && window.supabase.createClient)
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
   : null;
 
-const QUESTIONS = [
-  { id: 'q1', label: '갈등이 생겼을 때', left: '시간 두고 정리', right: '바로 대화로 풀기' },
-  { id: 'q2', label: '대화 템포', left: '차분한 경청형', right: '빠른 티키타카' },
-  { id: 'q3', label: '선호하는 첫 만남', left: '조용한 카페·산책', right: '활기찬 액티비티' },
-  { id: 'q4', label: '평소 연락 빈도', left: '각자 시간 존중', right: '수시로 일상 공유' },
-  { id: 'q5', label: '주말 보내는 법', left: '집·동네 휴식', right: '외출·새로운 곳' },
-  { id: 'q6', label: '고민 상담 반응', left: '따뜻한 공감 먼저', right: '현실적 해결책 먼저' },
-  { id: 'q7', label: '소비·데이트 취향', left: '가성비 실속파', right: '특별한 경험 중시' },
-  { id: 'q8', label: '사회 이슈 대화', left: '가볍게 일상 위주', right: '존중하며 토론 OK' }
-];
-
 let selectedGender = 'M';
-let selectedMode = '1:1';
-let selectedUserType = 'student';
-let selectedTargets = new Set(['student', 'non_student']);
-let selectedMyFace = '';
-let selectedWantFaces = new Set(['상관없음']);
+let selectedTraits = new Set();
 let selectedPhotoData = '';
-let surveyVals = [3,3,3,3,3,3,3,3];
 
 function goTab(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -1132,14 +1056,11 @@ function goTab(name) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function pickModeAndApply(mode) {
-  selectChip('mode', mode);
-  resetApplyView();
-  goTab('apply');
-}
-
-function filterInsta(el) {
-  el.value = el.value.replace(/^@+/, '').replace(/[^a-zA-Z0-9._]/g, '');
+function selectGender(val) {
+  selectedGender = val;
+  document.getElementById('gender-chips').querySelectorAll('.seg-btn').forEach(c => {
+    c.classList.toggle('selected', c.dataset.val === val);
+  });
 }
 
 function filterKoreanNick(el) {
@@ -1147,27 +1068,32 @@ function filterKoreanNick(el) {
   if (el.value !== cleaned) el.value = cleaned;
 }
 
-function selectMyFace(val) {
-  selectedMyFace = val;
-  document.getElementById('my-face-chips').querySelectorAll('.face-chip').forEach(btn => {
-    btn.classList.toggle('selected', btn.dataset.val === val);
-  });
+function filterInsta(el) {
+  el.value = el.value.replace(/^@+/, '').replace(/[^a-zA-Z0-9._]/g, '');
 }
 
-function toggleWantFace(val) {
-  if (val === '상관없음') {
-    selectedWantFaces = new Set(['상관없음']);
-  } else {
-    selectedWantFaces.delete('상관없음');
-    if (selectedWantFaces.has(val)) {
-      selectedWantFaces.delete(val);
-      if (selectedWantFaces.size === 0) selectedWantFaces.add('상관없음');
-    } else {
-      selectedWantFaces.add(val);
-    }
-  }
-  document.getElementById('want-face-chips').querySelectorAll('.face-chip').forEach(btn => {
-    btn.classList.toggle('selected', selectedWantFaces.has(btn.dataset.val));
+function toggleAvoidMajor() {
+  const on = document.getElementById('f-avoid-major').checked;
+  document.getElementById('major-field').style.display = on ? 'block' : 'none';
+}
+
+function onCustomMajor() {
+  const sel = document.getElementById('f-major-select');
+  const inp = document.getElementById('f-major-custom');
+  inp.style.display = sel.value === '__custom__' ? 'block' : 'none';
+  if (sel.value !== '__custom__') inp.value = '';
+}
+
+function toggleFriend() {
+  const on = document.getElementById('f-with-friend').checked;
+  document.getElementById('friend-box').style.display = on ? 'block' : 'none';
+}
+
+function toggleTrait(val) {
+  if (selectedTraits.has(val)) selectedTraits.delete(val);
+  else selectedTraits.add(val);
+  document.getElementById('trait-chips').querySelectorAll('.face-chip').forEach(btn => {
+    btn.classList.toggle('selected', selectedTraits.has(btn.dataset.val));
   });
 }
 
@@ -1183,8 +1109,7 @@ function handlePhotoPick(e) {
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(img.width * scale);
       canvas.height = Math.round(img.height * scale);
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
       selectedPhotoData = canvas.toDataURL('image/jpeg', 0.62);
       const prev = document.getElementById('photo-preview');
       prev.src = selectedPhotoData;
@@ -1203,73 +1128,6 @@ function clearPhoto() {
   document.getElementById('photo-preview').style.display = 'none';
   document.getElementById('photo-preview').src = '';
   document.getElementById('btn-photo-clear').style.display = 'none';
-}
-
-function toggleAvoidSchool() {
-  const on = document.getElementById('f-avoid-school').checked;
-  document.getElementById('student-fields').style.display = on ? 'block' : 'none';
-}
-
-function onCustomSelect(kind) {
-  const sel = document.getElementById(`f-${kind}-select`);
-  const inp = document.getElementById(`f-${kind}-custom`);
-  inp.style.display = sel.value === '__custom__' ? 'block' : 'none';
-  if (sel.value !== '__custom__') inp.value = '';
-}
-
-function selectUserType(val) {
-  selectedUserType = val;
-  document.getElementById('usertype-chips').querySelectorAll('.seg-btn').forEach(c => {
-    c.classList.toggle('selected', c.dataset.val === val);
-  });
-  const isStu = val === 'student';
-  document.getElementById('student-section').style.display = isStu ? 'block' : 'none';
-  document.getElementById('nonstudent-fields').style.display = isStu ? 'none' : 'grid';
-  if (isStu) toggleAvoidSchool();
-}
-
-function toggleTarget(val) {
-  if (selectedTargets.has(val)) {
-    if (selectedTargets.size === 1) {
-      showToast('최소 1개 이상 선택해 주세요.');
-      return;
-    }
-    selectedTargets.delete(val);
-  } else {
-    selectedTargets.add(val);
-  }
-  document.getElementById('target-chips').querySelectorAll('.multi-btn').forEach(btn => {
-    const on = selectedTargets.has(btn.dataset.val);
-    btn.classList.toggle('selected', on);
-    btn.querySelector('.chk').textContent = on ? '✓' : '+';
-  });
-}
-
-function selectChip(group, val) {
-  if (group === 'gender') selectedGender = val;
-  if (group === 'mode') selectedMode = val;
-  document.getElementById(group + '-chips').querySelectorAll('.seg-btn').forEach(c => {
-    c.classList.toggle('selected', c.dataset.val === val);
-  });
-}
-
-function renderSurvey() {
-  document.getElementById('survey-container').innerHTML = QUESTIONS.map((q, idx) => `
-    <div class="q-item">
-      <div class="q-label">${idx + 1}. ${q.label}</div>
-      <div class="q-ends"><span>${q.left}</span><span>${q.right}</span></div>
-      <div class="likert">
-        ${[1,2,3,4,5].map(n => `
-          <button type="button" class="likert-btn ${surveyVals[idx] === n ? 'selected' : ''}" onclick="setSurvey(${idx},${n})">${n}</button>
-        `).join('')}
-      </div>
-    </div>
-  `).join('');
-}
-
-function setSurvey(idx, val) {
-  surveyVals[idx] = val;
-  renderSurvey();
 }
 
 function showToast(msg) {
@@ -1293,50 +1151,32 @@ async function handleApply(e) {
 
   const nick = document.getElementById('f-nick').value.trim();
   const age = Number(document.getElementById('f-age').value);
-  const isStu = true;
-  const avoidSchool = document.getElementById('f-avoid-school').checked;
-  const avoidMajor = avoidSchool ? document.getElementById('f-avoid-major').checked : false;
-
-  const schoolSel = document.getElementById('f-school-select').value;
-  const rawSchool = schoolSel === '__custom__' ? document.getElementById('f-school-custom').value.trim() : schoolSel;
+  const region = document.getElementById('f-region').value;
+  const avoidMajor = document.getElementById('f-avoid-major').checked;
   const majorSel = document.getElementById('f-major-select').value;
   const rawMajor = majorSel === '__custom__' ? document.getElementById('f-major-custom').value.trim() : majorSel;
-
-  const commonRegion = document.getElementById('f-common-region').value;
   const instaId = document.getElementById('f-insta').value.trim().replace(/^@+/, '');
-  const school = avoidSchool ? rawSchool : '대학생';
-  const major = avoidSchool ? rawMajor : '미지정';
-  const rawBio = document.getElementById('f-bio').value.trim() || '서로 존중하며 편하게 대화하고 싶어요.';
-  const targets = ['student'];
+  const withFriend = document.getElementById('f-with-friend').checked;
+  const frNick = document.getElementById('f-fr-nick').value.trim();
+  const frAge = Number(document.getElementById('f-fr-age').value);
+  const frInsta = document.getElementById('f-fr-insta').value.trim().replace(/^@+/, '');
+  const mbti = document.getElementById('f-mbti').value;
   const heightVal = document.getElementById('f-height').value ? Number(document.getElementById('f-height').value) : null;
   const weightVal = document.getElementById('f-weight').value ? Number(document.getElementById('f-weight').value) : null;
-  const wantFacesArr = Array.from(selectedWantFaces);
-  const metaObj = {
-    t: 'student', ig: instaId,
-    wt: targets,
-    r: commonRegion,
-    h: heightVal,
-    w: weightVal,
-    mf: selectedMyFace || '',
-    wf: wantFacesArr,
-    p: selectedPhotoData || ''
-  };
-  const metaTag = `[[SAI2:${JSON.stringify(metaObj)}]]`;
-  const bio = `${rawBio} ${metaTag}`;
   const consent = document.getElementById('f-consent').checked;
 
   if (!nick || !/^[가-힣]+$/.test(nick)) {
-    err.textContent = '닉네임은 완성된 한글만 입력할 수 있어요. (예: 따뜻한라떼)';
+    err.textContent = '닉네임은 완성된 한글만 입력할 수 있어요.';
     err.style.display = 'block';
     return;
   }
-  if (isStu && avoidSchool && (!rawSchool || !rawMajor)) {
-    err.textContent = '같은 대학 만나기 싫음 옵션을 켰다면 대학교와 학과를 선택해 주세요.';
+  if (!region) {
+    err.textContent = '만남 희망 지역(경남권)을 선택해 주세요.';
     err.style.display = 'block';
     return;
   }
-  if (!commonRegion) {
-    err.textContent = '만남 희망 지역을 선택해 주세요.';
+  if (avoidMajor && !rawMajor) {
+    err.textContent = '같은 학과 만나기 싫음 옵션을 켰다면 학과·계열을 선택해 주세요.';
     err.style.display = 'block';
     return;
   }
@@ -1344,6 +1184,18 @@ async function handleApply(e) {
     err.textContent = '매칭 연락을 받을 인스타그램 아이디를 정확히 입력해 주세요.';
     err.style.display = 'block';
     return;
+  }
+  if (withFriend) {
+    if (!frNick || !/^[가-힣]+$/.test(frNick)) {
+      err.textContent = '같이 나갈 친구의 닉네임을 완성된 한글로 입력해 주세요.';
+      err.style.display = 'block';
+      return;
+    }
+    if (!frInsta || !/^[a-zA-Z0-9._]{1,30}$/.test(frInsta)) {
+      err.textContent = '같이 나갈 친구의 인스타그램 아이디를 입력해 주세요.';
+      err.style.display = 'block';
+      return;
+    }
   }
   if (!consent) {
     err.textContent = '매칭 정보 제공 동의를 체크해 주세요.';
@@ -1355,53 +1207,56 @@ async function handleApply(e) {
   btn.textContent = '접수 중…';
 
   try {
-    if (!sb) throw new Error('일시적인 연결 오류가 발생했어요.');
+    if (!sb) throw new Error('연결 오류');
+    const metaObj = {
+      t: 'student',
+      ig: instaId,
+      r: region,
+      mbti: mbti || '',
+      tr: Array.from(selectedTraits),
+      h: heightVal,
+      w: weightVal,
+      p: selectedPhotoData || '',
+      fr: withFriend ? { nick: frNick, age: frAge, ig: frInsta } : null
+    };
     const row = {
       id: 'u' + Date.now(),
       nick,
       gender: selectedGender,
       age,
-      school,
-      major,
-      mode: selectedMode,
+      school: '경남권 대학생',
+      major: avoidMajor ? rawMajor : '미지정',
+      mode: '3:3',
       avoid_major: avoidMajor,
-      avoid_school: avoidSchool,
-      bio,
-      scores: [...surveyVals],
+      avoid_school: false,
+      bio: `[[SAI3:${JSON.stringify(metaObj)}]]`,
+      scores: [3,3,3,3,3,3,3,3],
       is_demo: false
     };
     const { error } = await sb.from('applicants').insert(row);
     if (error) throw error;
 
     document.getElementById('done-nick').textContent = nick;
-    const di = document.getElementById('done-insta'); if (di) di.textContent = '@' + instaId;
+    document.getElementById('done-insta').textContent = '@' + instaId;
     document.getElementById('apply-form').reset();
-    surveyVals = [3,3,3,3,3,3,3,3];
-    renderSurvey();
-    selectChip('gender', 'M');
-    selectChip('mode', '1:1');
-    toggleAvoidSchool();
-    selectMyFace('');
-    selectedWantFaces = new Set(['상관없음']);
-    document.getElementById('want-face-chips').querySelectorAll('.face-chip').forEach(btn => {
-      btn.classList.toggle('selected', btn.dataset.val === '상관없음');
-    });
+    selectedTraits = new Set();
+    document.getElementById('trait-chips').querySelectorAll('.face-chip').forEach(b => b.classList.remove('selected'));
+    toggleAvoidMajor();
+    toggleFriend();
+    selectGender('M');
     clearPhoto();
-
     document.getElementById('apply-form').style.display = 'none';
     document.getElementById('apply-done').style.display = 'block';
-    showToast('신청이 접수되었어요!');
+    showToast('3:3 신청이 접수되었어요!');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (ex) {
     err.textContent = '신청 접수에 실패했어요. 잠시 후 다시 시도해 주세요.';
     err.style.display = 'block';
   } finally {
     btn.disabled = false;
-    btn.textContent = '오픈 이벤트 무료 신청';
+    btn.textContent = '3:3 무료 신청하기';
   }
 }
-
-renderSurvey();
 </script>
 </body>
 </html>

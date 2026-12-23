@@ -565,6 +565,53 @@ textarea { min-height: 76px; resize: vertical; }
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+<div id="admin-gate" style="position:fixed;inset:0;background:#f2f4f6;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="width:100%;max-width:360px;background:#fff;border-radius:20px;padding:28px 24px;box-shadow:0 8px 28px rgba(0,0,0,.06);">
+    <div style="font-size:20px;font-weight:800;color:#191f28;margin-bottom:4px;">사이 관리자 로그인</div>
+    <div style="font-size:13.5px;color:#6b7684;margin-bottom:20px;">경남권 3:3 신청자 DB 및 매칭 운영</div>
+    <div id="gate-err" style="display:none;background:#fee2e2;color:#b91c1c;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:12px;"></div>
+    <form onsubmit="handleAdminLogin(event)">
+      <div class="field">
+        <label class="field-label" for="g-id">아이디</label>
+        <input class="input" id="g-id" autocomplete="username" required placeholder="관리자 아이디">
+      </div>
+      <div class="field">
+        <label class="field-label" for="g-pw">비밀번호</label>
+        <input class="input" id="g-pw" type="password" autocomplete="current-password" required placeholder="비밀번호">
+      </div>
+      <button type="submit" class="btn btn-primary" style="margin-top:6px;">로그인</button>
+    </form>
+  </div>
+</div>
+<script>
+const ADMIN_USER = 'admin';
+const ADMIN_PW_HASH = '634f500286a5e3efb85eb8c1fcc1bd472c2b69e4ce986528f417d35f81d1d9c4';
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function unlockAdminGate() {
+  const g = document.getElementById('admin-gate');
+  if (g) g.style.display = 'none';
+}
+async function handleAdminLogin(e) {
+  e.preventDefault();
+  const id = document.getElementById('g-id').value.trim();
+  const pw = document.getElementById('g-pw').value;
+  const h = await sha256Hex('sai-salt-v1:' + pw);
+  if (id === ADMIN_USER && h === ADMIN_PW_HASH) {
+    sessionStorage.setItem('sai_admin_ok', '1');
+    unlockAdminGate();
+  } else {
+    const er = document.getElementById('gate-err');
+    er.textContent = '아이디 또는 비밀번호가 맞지 않아요.';
+    er.style.display = 'block';
+  }
+}
+if (sessionStorage.getItem('sai_admin_ok') === '1') {
+  document.addEventListener('DOMContentLoaded', unlockAdminGate);
+}
+</script>
 
 <div class="app">
   <header class="header">
@@ -790,44 +837,51 @@ textarea { min-height: 76px; resize: vertical; }
 
 function parseSaiMeta(u) {
   const rawBio = String(u.bio || '');
-  let userType = (String(u.school || '').startsWith('[비대학생]')) ? 'non_student' : 'student';
-  let targets = ['student', 'non_student'];
-  let region = userType === 'non_student' ? String(u.school || '').replace('[비대학생] ', '') : '';
+  let userType = 'student';
+  let targets = ['student'];
+  let region = '';
+  let insta = '';
+  let mbti = '';
+  let traits = [];
+  let friend = null;
   let height = null;
   let weight = null;
-  let insta = '';
   let myFace = '';
-  let wantFaces = ['상관없음'];
+  let wantFaces = [];
   let photo = '';
   let cleanBio = rawBio;
 
+  const m3 = rawBio.match(/\[\[SAI3:(\{[\s\S]*\})\]\]/);
   const m2 = rawBio.match(/\[\[SAI2:(\{[\s\S]*\})\]\]/);
-  if (m2) {
+  if (m3) {
     try {
-      const obj = JSON.parse(m2[1]);
-      if (obj.t) userType = obj.t;
-      if (Array.isArray(obj.wt) && obj.wt.length) targets = obj.wt;
+      const obj = JSON.parse(m3[1]);
       if (obj.r) region = obj.r;
+      if (obj.ig) insta = String(obj.ig).replace(/^@+/, '');
+      if (obj.mbti) mbti = String(obj.mbti);
+      if (Array.isArray(obj.tr)) traits = obj.tr;
       if (obj.h) height = Number(obj.h);
       if (obj.w) weight = Number(obj.w);
+      if (obj.p) photo = String(obj.p);
+      if (obj.fr && obj.fr.nick) friend = obj.fr;
+      cleanBio = '';
+    } catch (_) {}
+  } else if (m2) {
+    try {
+      const obj = JSON.parse(m2[1]);
+      if (obj.r) region = obj.r;
       if (obj.ig) insta = String(obj.ig).replace(/^@+/, '');
+      if (obj.h) height = Number(obj.h);
+      if (obj.w) weight = Number(obj.w);
       if (obj.mf) myFace = String(obj.mf);
-      if (Array.isArray(obj.wf) && obj.wf.length) wantFaces = obj.wf;
+      if (Array.isArray(obj.wf)) wantFaces = obj.wf;
       if (obj.p) photo = String(obj.p);
       cleanBio = rawBio.replace(m2[0], '').trim();
     } catch (_) {}
-  } else {
-    const m = rawBio.match(/\[\[SAI:(student|non_student)\|([^\]|]+)(?:\|([^\]]*))?\]\]/);
-    if (m) {
-      userType = m[1];
-      targets = m[2].split(',').map(s => s.trim()).filter(Boolean);
-      if (m[3]) region = m[3].trim();
-      cleanBio = rawBio.replace(m[0], '').trim();
-    }
   }
   const hasPriority = !!(height && weight && photo);
   const priorityScore = (height ? 1 : 0) + (weight ? 1 : 0) + (photo ? 2 : 0);
-  return { userType, targets, region, insta, height, weight, myFace, wantFaces, photo, hasPriority, priorityScore, cleanBio };
+  return { userType, targets, region, insta, mbti, traits, friend, height, weight, myFace, wantFaces, photo, hasPriority, priorityScore, cleanBio };
 }
 function formatUserTypeLabel(t) {
   return t === 'non_student' ? '대학생 아님' : '대학생';
@@ -1146,7 +1200,8 @@ function renderDbTable() {
             <div style="font-size:13.5px;color:var(--ink-2);line-height:1.45;">
               <div><strong>${schoolDisp}</strong> · ${u.major} · ${bodyStats}</div>
               ${meta.insta ? `<div style="margin-top:2px;"><a href="https://instagram.com/${meta.insta}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700;text-decoration:none;">@${meta.insta}</a> <span style="font-size:12px;color:var(--ink-3);">(@eidn.x1 DM 초대용)</span></div>` : ''}
-              ${faceLine ? `<div style="margin-top:2px;color:var(--blue);font-size:13px;">${faceLine}</div>` : ''}
+              ${(meta.mbti || (meta.traits && meta.traits.length)) ? `<div style="margin-top:2px;color:var(--ink);font-size:13px;"><strong>${meta.mbti || 'MBTI 미선택'}</strong>${meta.traits && meta.traits.length ? ' · ' + meta.traits.join(', ') : ''}</div>` : ''}
+              ${meta.friend ? `<div style="margin-top:3px;padding:6px 8px;border-radius:8px;background:#eef6ff;color:#1d4ed8;font-size:12.5px;"><strong>동반 친구</strong> ${meta.friend.nick} (${meta.friend.age}세) · <a href="https://instagram.com/${meta.friend.ig}" target="_blank" rel="noopener" style="color:#1d4ed8;font-weight:700;">@${meta.friend.ig}</a></div>` : ''}
               <div style="margin-top:2px;">${meta.cleanBio || '-'}</div>
               <div style="margin-top:3px;font-size:12px;color:var(--ink-3);">성향 8문항: [${scoresStr}]</div>
             </div>
@@ -1159,7 +1214,7 @@ function renderDbTable() {
 
 function downloadDbCsv() {
   const rows = getFilteredDbRows();
-  const header = ['id','nick','instagram','gender','age','user_type','target_types','region','school_or_region','major_or_job','mode','height_cm','weight_kg','my_face','want_faces','has_photo','priority','avoid_major','avoid_school','bio','scores','is_demo'];
+  const header = ['id','nick','instagram','gender','age','user_type','target_types','region','school_or_region','major_or_job','mode','height_cm','weight_kg','mbti','traits','friend_info','has_photo','priority','avoid_major','avoid_school','bio','scores','is_demo'];
   const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const lines = [header.join(',')];
   rows.forEach(u => {
@@ -1170,7 +1225,7 @@ function downloadDbCsv() {
       formatTargetsLabel(meta.targets),
       meta.region || '',
       String(u.school || '').replace('[비대학생] ', ''),
-      u.major, u.mode, meta.height || '', meta.weight || '', meta.myFace || '', (meta.wantFaces || []).join('|'), meta.photo ? 'Y' : 'N', meta.hasPriority ? '우선' : '후순위', u.avoidMajor, u.avoidSchool,
+      u.major, u.mode, meta.height || '', meta.weight || '', meta.mbti || '', (meta.traits || []).join('|'), meta.friend ? `${meta.friend.nick}(${meta.friend.age})/@${meta.friend.ig}` : '', meta.photo ? 'Y' : 'N', meta.hasPriority ? '우선' : '후순위', u.avoidMajor, u.avoidSchool,
       meta.cleanBio,
       Array.isArray(u.scores) ? u.scores.join('|') : '',
       u.isDemo ? 'demo' : 'real'
