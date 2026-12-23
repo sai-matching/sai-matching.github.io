@@ -1282,7 +1282,7 @@ function renderDbTable() {
             </div>
             <div style="font-size:13.5px;color:var(--ink-2);line-height:1.45;">
               <div><strong>${schoolDisp}</strong> · ${u.major} · ${bodyStats}</div>
-              ${meta.insta ? `<div style="margin-top:2px;"><a href="https://instagram.com/${meta.insta}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700;text-decoration:none;">@${meta.insta}</a> <span style="font-size:12px;color:var(--ink-3);">(@eidn.x1 DM 초대용)</span></div>` : ''}
+              ${meta.insta ? `<div style="margin-top:2px;"><a href="https://instagram.com/${meta.insta}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700;text-decoration:none;">@${meta.insta}</a> <span style="font-size:12px;color:var(--ink-3);">(@s_ai.x1 DM 초대용)</span></div>` : ''}
               ${(meta.mbti || (meta.traits && meta.traits.length)) ? `<div style="margin-top:2px;color:var(--ink);font-size:13px;"><strong>${meta.mbti || 'MBTI 미선택'}</strong>${meta.traits && meta.traits.length ? ' · ' + meta.traits.join(', ') : ''}</div>` : ''}
               ${meta.friend ? `<div style="margin-top:3px;padding:6px 8px;border-radius:8px;background:#eef6ff;color:#1d4ed8;font-size:12.5px;"><strong>동반 친구</strong> ${meta.friend.nick} (${meta.friend.age}세) · <a href="https://instagram.com/${meta.friend.ig}" target="_blank" rel="noopener" style="color:#1d4ed8;font-weight:700;">@${meta.friend.ig}</a></div>` : ''}
               <div style="margin-top:2px;">${meta.cleanBio || '-'}</div>
