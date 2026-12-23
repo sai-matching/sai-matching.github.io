@@ -5,8 +5,9 @@ GitHub Pages(무료·무제한)로 정적 페이지를 제공하고, 신청 접�
 
 ## 라이브 주소
 
-- 사용자 페이지: https://minboogi3-hub.github.io/sai-matching/
-- 관리자 페이지: https://minboogi3-hub.github.io/sai-matching/admin.html
+- 사용자 페이지: https://sai-matching.github.io/
+- 관리자 페이지: https://sai-matching.github.io/admin.html
+- 저장소: https://github.com/sai-matching/sai-matching.github.io
 
 ## 파일 구성
 
