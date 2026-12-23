@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>사이 관리자 · 매칭 운영</title>
+<style>
+/*
+  Design direction: Toss-inspired clean utility UI.
+  Cool gray canvas (#F2F4F6), borderless white rounded-24px surfaces,
+  single primary accent (#3182F6), crisp #191F28 typography in Pretendard,
+  generous whitespace, clean list rows with right-aligned metadata/chevrons.
+  Dark mode: #17171C canvas, #202027 surfaces, #F2F4F6 text.
+*/
+
+:root {
+  --bg: #F2F4F6;
+  --surface: #FFFFFF;
+  --surface-sub: #F9FAFB;
+  --surface-active: #F2F4F6;
+  --ink: #191F28;
+  --ink-2: #4E5968;
+  --ink-3: #8B95A1;
+  --line: #E5E8EB;
+  --blue: #3182F6;
+  --blue-hover: #1B64DA;
+  --blue-soft: #E8F3FF;
+  --red: #F04452;
+  --red-soft: #FFEEF0;
+  --green: #03B26C;
+  --green-soft: #E6F7F0;
+  --radius-card: 22px;
+  --radius-btn: 14px;
+  --radius-input: 12px;
+  --nav-h: 64px;
+  --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17171C;
+    --surface: #202027;
+    --surface-sub: #26262F;
+    --surface-active: #2C2C36;
+    --ink: #F2F4F6;
+    --ink-2: #C3C3CC;
+    --ink-3: #8B8B99;
+    --line: #32323D;
+    --blue: #3182F6;
+    --blue-hover: #4A92F8;
+    --blue-soft: #1B2A42;
+    --red: #F46A76;
+    --red-soft: #3B2024;
+    --green: #22C783;
+    --green-soft: #173328;
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  letter-spacing: -0.015em;
+  line-height: 1.45;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 20px);
+}
+
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 16px 24px;
+}
+
+@media (min-width: 860px) {
+  .app { max-width: 720px; padding: 0 24px 36px; }
+}
+
+/* Sticky top header */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg);
+  padding: 14px 2px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-brand {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.header-badge {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--blue);
+  background: var(--blue-soft);
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+/* Views */
+.view { display: none; }
+.view.active { display: block; animation: fade 0.16s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Surfaces */
+.section {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: 22px 20px;
+  margin-bottom: 12px;
+}
+.section-tight {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: 10px 20px;
+  margin-bottom: 12px;
+}
+
+.h-hero {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+  margin: 0 0 8px;
+}
+.h-sub {
+  font-size: 15px;
+  color: var(--ink-2);
+  margin: 0 0 20px;
+  line-height: 1.5;
+}
+.h-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+}
+.h-caption {
+  font-size: 13px;
+  color: var(--ink-3);
+  margin: 0;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--radius-btn);
+  font-family: var(--font);
+  font-size: 15.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.08s ease;
+  text-decoration: none;
+}
+.btn:active { transform: scale(0.985); }
+.btn-primary { background: var(--blue); color: #FFFFFF; }
+.btn-primary:hover { background: var(--blue-hover); }
+.btn-soft { background: var(--blue-soft); color: var(--blue); }
+.btn-gray { background: var(--surface-active); color: var(--ink-2); }
+.btn-green { background: var(--green-soft); color: var(--green); }
+.btn-sm { min-height: 40px; width: auto; padding: 0 14px; font-size: 13.5px; border-radius: 10px; }
+.btn-row { display: flex; gap: 8px; margin-top: 10px; }
+
+/* Toss-style list rows */
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  text-align: left;
+  font-family: var(--font);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 56px;
+}
+.list-row:last-child { border-bottom: none; }
+.list-row.static { cursor: default; }
+.list-row:not(.static):active { opacity: 0.65; }
+.row-left { min-width: 0; }
+.row-title { font-size: 15.5px; font-weight: 600; color: var(--ink); }
+.row-desc { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+.row-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-3);
+  flex-shrink: 0;
+}
+
+/* KPI strip */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.kpi {
+  background: var(--surface-sub);
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+}
+.kpi-num { font-size: 20px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.kpi-label { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+
+/* Clean ratio bar */
+.ratio-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 8px;
+}
+.bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-active);
+  overflow: hidden;
+  display: flex;
+}
+.bar-m { background: var(--blue); transition: width 0.3s ease; }
+.bar-f { background: #93C5FD; transition: width 0.3s ease; }
+
+/* Segmented control */
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 12px;
+  gap: 4px;
+}
+.seg-btn {
+  min-height: 40px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.seg-btn.selected {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Inputs */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 480px) {
+  .form-grid { grid-template-columns: 1fr; }
+}
+.field { margin-bottom: 16px; }
+.field:last-child { margin-bottom: 0; }
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 7px;
+}
+input[type="text"],
+input[type="number"],
+textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: var(--radius-input);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.14s ease;
+}
+input:focus, textarea:focus { border-color: var(--blue); }
+textarea { min-height: 76px; resize: vertical; }
+
+/* Toss-style checkbox row */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.toggle-row:last-child { border-bottom: none; }
+.toggle-text { font-size: 14.5px; font-weight: 500; color: var(--ink); }
+.toggle-sub { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+.toggle-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--blue);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* Survey */
+.q-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.q-item:first-child { padding-top: 4px; }
+.q-item:last-child { border-bottom: none; padding-bottom: 2px; }
+.q-label { font-size: 14.5px; font-weight: 600; margin-bottom: 6px; }
+.q-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-bottom: 8px;
+}
+.likert {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.likert-btn {
+  min-height: 44px;
+  border-radius: 10px;
+  border: none;
+  background: var(--bg);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.likert-btn.selected {
+  background: var(--blue);
+  color: #FFFFFF;
+}
+
+/* Status pills */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink-2);
+}
+.pill-blue { background: var(--blue-soft); color: var(--blue); }
+.pill-green { background: var(--green-soft); color: var(--green); }
+.pill-red { background: var(--red-soft); color: var(--red); }
+
+/* Applicant rows */
+.person-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.person-row:last-child { border-bottom: none; }
+.person-name { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.person-meta { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+.person-bio { font-size: 13.5px; color: var(--ink-2); margin: 4px 0 0; }
+
+/* Match card */
+.match-card {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  margin-bottom: 12px;
+}
+.match-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.match-score {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+.member-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+.member-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface-sub);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 14px;
+}
+.topic-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.topic-pill {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--bg);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* Inline alert */
+.note-box {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 13px 16px;
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-bottom: 12px;
+  line-height: 1.45;
+}
+.err-box {
+  background: var(--red-soft);
+  color: var(--red);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: none;
+}
+.inline-confirm {
+  background: var(--surface-sub);
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 10px;
+  display: none;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.inline-confirm.open { display: block; }
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--blue);
+  text-decoration: none;
+  padding: 4px 0;
+}
+
+.empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--ink-3);
+  font-size: 14.5px;
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+  z-index: 50;
+}
+.nav-inner {
+  max-width: 560px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.nav-btn {
+  min-height: 50px;
+  border: none;
+  background: transparent;
+  color: var(--ink-3);
+  font-family: var(--font);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.nav-btn svg { width: 22px; height: 22px; stroke-width: 1.9; }
+.nav-btn.active { color: var(--ink); }
+.nav-btn.active svg { color: var(--blue); stroke-width: 2.2; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+  background: #191F28;
+  color: #FFFFFF;
+  padding: 11px 18px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  z-index: 80;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div class="app">
+  <header class="header">
+    <span class="header-brand">사이</span>
+    <span class="header-badge" id="db-status">연결 확인 중…</span>
+  </header>
+
+  <!-- HOME -->
+  <section id="view-home" class="view active">
+    <div class="section">
+      <h1 class="h-hero">갈등 대신 대화로,<br>말이 통하는 사람 만나기</h1>
+      <p class="h-sub">학교 정보와 8가지 대화 성향만으로 겹치지 않게 매칭해 드려요. 정액제 없이 무료 오픈 이벤트로 시작합니다.</p>
+      <button class="btn btn-primary" onclick="goTab('db')">DB 전체 보기</button>
+      <div style="margin-top:8px;">
+        <button class="btn btn-gray" onclick="goTab('match')">매칭 먼저 돌려보기</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-num" id="stat-total">0</div>
+          <div class="kpi-label">신청 인원</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-num" id="stat-rounds">0</div>
+          <div class="kpi-label">진행 회차</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-num" id="stat-teams">0</div>
+          <div class="kpi-label">매칭된 팀</div>
+        </div>
+      </div>
+      <div class="ratio-meta">
+        <span id="ratio-m-label">남성 0명</span>
+        <span id="ratio-f-label">여성 0명</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-m" id="ratio-m-bar" style="width:50%"></div>
+        <div class="bar-f" id="ratio-f-bar" style="width:50%"></div>
+      </div>
+    </div>
+
+    <div class="section-tight">
+      <button class="list-row" onclick="goTab('db'); void('1:1')">
+        <div class="row-left">
+          <div class="row-title">1:1 대화</div>
+          <div class="row-desc">가장 잘 맞는 한 사람과 차분하게</div>
+        </div>
+        <div class="row-right">
+          <span>신청</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+      </button>
+      <button class="list-row" onclick="goTab('db'); void('2:2')">
+        <div class="row-left">
+          <div class="row-title">2:2 밥약·카페</div>
+          <div class="row-desc">둘둘 모여 부담 없이 가볍게</div>
+        </div>
+        <div class="row-right">
+          <span>신청</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+      </button>
+      <button class="list-row" onclick="goTab('db'); void('3:3')">
+        <div class="row-left">
+          <div class="row-title">3:3 그룹 밋업</div>
+          <div class="row-desc">다양한 학교·학과와 함께</div>
+        </div>
+        <div class="row-right">
+          <span>신청</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+      </button>
+    </div>
+
+    <div class="section-tight">
+      <div class="list-row static">
+        <div class="row-left">
+          <div class="row-title">겹침 방지</div>
+          <div class="row-desc">이전 회차 재매칭 금지 · 같은 학과/학교 제외 선택</div>
+        </div>
+        <div class="row-right"><span class="pill pill-blue">자동</span></div>
+      </div>
+      <div class="list-row static">
+        <div class="row-left">
+          <div class="row-title">이용 요금</div>
+          <div class="row-desc">정액제 없음 · 오픈 이벤트 후 건당 소액 결제</div>
+        </div>
+        <div class="row-right">0원</div>
+      </div>
+      <div class="list-row static">
+        <div class="row-left">
+          <div class="row-title">개인정보 최소 수집</div>
+          <div class="row-desc">정치·종교·실명 미수집 · 상호 수락 전 연락처 비공개</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;padding:8px 0 4px;">
+      <a class="text-link" href="prompt:사이 매칭 웹사이트에 기능이나 디자인 수정할 게 있어요.">기능 추가·수정 요청하기</a>
+    </div>
+  </section>
+
+  <!-- APPLY -->
+  <section id="view-db" class="view">
+    <div class="section">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+        <h2 class="h-title" style="margin:0;">신청자 DB (<span id="db-count">0</span>)</h2>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-gray" style="padding:8px 12px;font-size:13px;width:auto;" onclick="syncFromSupabase()">새로고침</button>
+          <button type="button" class="btn btn-primary" style="padding:8px 12px;font-size:13px;width:auto;" onclick="downloadDbCsv()">CSV 저장</button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:10px;">
+        <input class="input" id="db-search" placeholder="닉네임, 학교, 학과, 지역, 직업 검색" oninput="renderDbTable()">
+      </div>
+
+      <div class="segmented" id="db-filter" style="margin-bottom:12px;">
+        <button type="button" class="seg-btn selected" data-val="all" onclick="setDbFilter('all')">전체</button>
+        <button type="button" class="seg-btn" data-val="real" onclick="setDbFilter('real')">실제</button>
+        <button type="button" class="seg-btn" data-val="student" onclick="setDbFilter('student')">대학생</button>
+        <button type="button" class="seg-btn" data-val="non_student" onclick="setDbFilter('non_student')">비대학생</button>
+      </div>
+
+      <div id="db-list"></div>
+    </div>
+  </section>
+
+  <!-- MATCH -->
+  <section id="view-match" class="view">
+    <div class="section">
+      <h2 class="h-title">매칭 실행</h2>
+      <div class="field">
+        <span class="field-label">실행 형태</span>
+        <div class="segmented" id="run-mode-chips">
+          <button type="button" class="seg-btn selected" data-val="ALL" onclick="selectRunMode('ALL')">전체</button>
+          <button type="button" class="seg-btn" data-val="1:1" onclick="selectRunMode('1:1')">1:1</button>
+          <button type="button" class="seg-btn" data-val="2:2" onclick="selectRunMode('2:2')">2:2</button>
+          <button type="button" class="seg-btn" data-val="3:3" onclick="selectRunMode('3:3')">3:3</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label class="toggle-row">
+          <div>
+            <div class="toggle-text">이전 회차 재매칭 금지</div>
+            <div class="toggle-sub">기록된 모든 과거 매칭 조합 제외</div>
+          </div>
+          <input type="checkbox" id="opt-no-repeat" checked>
+        </label>
+        <label class="toggle-row">
+          <div>
+            <div class="toggle-text">같은 학과 겹침 방지</div>
+            <div class="toggle-sub">동일 학교·학과는 한 팀에 배정하지 않아요</div>
+          </div>
+          <input type="checkbox" id="opt-avoid-major" checked>
+        </label>
+        <label class="toggle-row">
+          <div>
+            <div class="toggle-text">타대 교류 우선</div>
+            <div class="toggle-sub">가능하면 다른 학교끼리 연결해요</div>
+          </div>
+          <input type="checkbox" id="opt-avoid-school">
+        </label>
+      </div>
+
+      <button class="btn btn-primary" onclick="runMatching()">매칭 실행하기</button>
+      <div class="btn-row">
+        <button class="btn btn-gray btn-sm" style="flex:1;" onclick="addQuickSamplePair()">남녀 1쌍 추가</button>
+        <button class="btn btn-gray btn-sm" style="flex:1;" onclick="toggleResetConfirm()">데이터 초기화</button>
+      </div>
+
+      <div class="inline-confirm" id="reset-confirm">
+        저장된 신청자와 회차 기록을 지우고 기본 예시 데이터 14명으로 되돌릴까요?
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" onclick="resetAllData()">초기화</button>
+          <button class="btn btn-gray btn-sm" onclick="toggleResetConfirm()">취소</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-tight">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px;">
+        <span style="font-size:15px;font-weight:700;">신청 풀 <span id="pool-count" style="color:var(--blue);">0</span>명</span>
+        <span class="h-caption">예시 14명 기본 포함</span>
+      </div>
+      <div id="applicant-list"></div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="view-results" class="view">
+    <div id="results-summary"></div>
+    <div id="results-container"></div>
+  </section>
+</div>
+
+<nav class="bottom-nav" aria-label="하단 메뉴">
+  <div class="nav-inner">
+    <button class="nav-btn active" data-tab="home" onclick="goTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
+      <span>대시보드</span>
+    </button>
+    <button class="nav-btn" data-tab="db" onclick="goTab('db')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+      <span>DB</span>
+    </button>
+    <button class="nav-btn" data-tab="match" onclick="goTab('match')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="m8.5 7.5 2.5 8m4.5-8-2.5 8M9 6h6"/></svg>
+      <span>매칭</span>
+    </button>
+    <button class="nav-btn" data-tab="results" onclick="goTab('results')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      <span>결과</span>
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+function parseSaiMeta(u) {
+  const rawBio = String(u.bio || '');
+  let userType = (String(u.school || '').startsWith('[비대학생]')) ? 'non_student' : 'student';
+  let targets = ['student', 'non_student'];
+  let region = userType === 'non_student' ? String(u.school || '').replace('[비대학생] ', '') : '';
+  let height = null;
+  let weight = null;
+  let myFace = '';
+  let wantFaces = ['상관없음'];
+  let photo = '';
+  let cleanBio = rawBio;
+
+  const m2 = rawBio.match(/\[\[SAI2:(\{[\s\S]*\})\]\]/);
+  if (m2) {
+    try {
+      const obj = JSON.parse(m2[1]);
+      if (obj.t) userType = obj.t;
+      if (Array.isArray(obj.wt) && obj.wt.length) targets = obj.wt;
+      if (obj.r) region = obj.r;
+      if (obj.h) height = Number(obj.h);
+      if (obj.w) weight = Number(obj.w);
+      if (obj.mf) myFace = String(obj.mf);
+      if (Array.isArray(obj.wf) && obj.wf.length) wantFaces = obj.wf;
+      if (obj.p) photo = String(obj.p);
+      cleanBio = rawBio.replace(m2[0], '').trim();
+    } catch (_) {}
+  } else {
+    const m = rawBio.match(/\[\[SAI:(student|non_student)\|([^\]|]+)(?:\|([^\]]*))?\]\]/);
+    if (m) {
+      userType = m[1];
+      targets = m[2].split(',').map(s => s.trim()).filter(Boolean);
+      if (m[3]) region = m[3].trim();
+      cleanBio = rawBio.replace(m[0], '').trim();
+    }
+  }
+  const hasPriority = !!(height && weight && photo);
+  const priorityScore = (height ? 1 : 0) + (weight ? 1 : 0) + (photo ? 2 : 0);
+  return { userType, targets, region, height, weight, myFace, wantFaces, photo, hasPriority, priorityScore, cleanBio };
+}
+function formatUserTypeLabel(t) {
+  return t === 'non_student' ? '대학생 아님' : '대학생';
+}
+function formatTargetsLabel(ts) {
+  return (ts || ['student', 'non_student']).map(t => t === 'non_student' ? '대학생 아님' : '대학생').join('·');
+}
+function isMutualTypeCompatible(a, b) {
+  const ma = parseSaiMeta(a);
+  const mb = parseSaiMeta(b);
+  return ma.targets.includes(mb.userType) && mb.targets.includes(ma.userType);
+}
+
+const SUPABASE_URL = 'https://kyicgoztbzqachucvzct.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_N1dn84fu9ocGL5hsjPVUmQ_UZOkVyLu';
+
+const sb = (window.supabase && window.supabase.createClient)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+  : null;
+
+let dbMode = 'connecting'; // 'supabase' | 'local'
+let stateApplicants = [];
+let stateRounds = [];
+let stateHistory = new Set();
+
+const QUESTIONS = [
+  { id: 'q1', label: '갈등이 생겼을 때', left: '시간 두고 정리', right: '바로 대화로 풀기', tag: '갈등 해결 방식' },
+  { id: 'q2', label: '대화 템포', left: '차분한 경청형', right: '빠른 티키타카', tag: '대화 스타일' },
+  { id: 'q3', label: '선호하는 첫 만남', left: '조용한 카페·산책', right: '활기찬 액티비티', tag: '만남 분위기' },
+  { id: 'q4', label: '평소 연락 빈도', left: '각자 시간 존중', right: '수시로 일상 공유', tag: '연락 템포' },
+  { id: 'q5', label: '주말 보내는 법', left: '집·동네 휴식', right: '외출·새로운 곳', tag: '주말 루틴' },
+  { id: 'q6', label: '고민 상담 반응', left: '따뜻한 공감 먼저', right: '현실적 해결책 먼저', tag: '소통 방식' },
+  { id: 'q7', label: '소비·데이트 취향', left: '가성비 실속파', right: '특별한 경험 중시', tag: '가치 소비' },
+  { id: 'q8', label: '사회 이슈 대화', left: '가볍게 일상 위주', right: '존중하며 토론 OK', tag: '관심 주제' }
+];
+
+const DEMO_APPLICANTS = [
+  { id: 'd1', nick: '라떼한잔', gender: 'M', age: 24, school: '고려대학교', major: '경영학과', mode: '1:1', avoidMajor: true, avoidSchool: false, bio: '사진 찍으러 다니고 전시회 보는 걸 좋아해요.', scores: [4,4,2,3,3,4,3,4], isDemo: true },
+  { id: 'd2', nick: '구름산책', gender: 'F', age: 23, school: '연세대학교', major: '심리학과', mode: '1:1', avoidMajor: true, avoidSchool: false, bio: '서로 편하게 얘기 통하는 사람을 찾고 있어요.', scores: [4,3,2,3,3,4,3,4], isDemo: true },
+  { id: 'd3', nick: '창원러너', gender: 'M', age: 25, school: '창원대학교', major: '기계공학과', mode: '1:1', avoidMajor: true, avoidSchool: true, bio: '주 3회 러닝하고 맛집 지도 채우는 중입니다.', scores: [5,4,4,4,5,2,3,2], isDemo: true },
+  { id: 'd4', nick: '민트티', gender: 'F', age: 23, school: '부산대학교', major: '간호학과', mode: '1:1', avoidMajor: true, avoidSchool: true, bio: '새로운 취미 같이 시도해 볼 밝은 분 환영해요.', scores: [4,4,4,4,4,3,3,2], isDemo: true },
+  { id: 'd5', nick: '고양이집사', gender: 'M', age: 22, school: '중앙대학교', major: '미디어학과', mode: '2:2', avoidMajor: true, avoidSchool: false, bio: '영화랑 음악 얘기 좋아하고 유머 코드 맞는 모임 원해요.', scores: [3,5,3,4,4,4,2,3], isDemo: true },
+  { id: 'd6', nick: '느린우체통', gender: 'M', age: 23, school: '경희대학교', major: '경제학과', mode: '2:2', avoidMajor: true, avoidSchool: false, bio: '조용한 이자카야나 LP바 가는 걸 좋아합니다.', scores: [3,3,2,3,2,4,3,3], isDemo: true },
+  { id: 'd7', nick: '초코소금빵', gender: 'F', age: 22, school: '성균관대학교', major: '국문학과', mode: '2:2', avoidMajor: true, avoidSchool: false, bio: '빵지순례랑 보드게임 좋아해요. 2:2 편할 것 같아요!', scores: [4,4,3,4,4,5,3,3], isDemo: true },
+  { id: 'd8', nick: '밤하늘별', gender: 'F', age: 23, school: '연세대학교', major: '통계학과', mode: '2:2', avoidMajor: true, avoidSchool: false, bio: '데이터 전공이라 알고리즘 매칭 궁금해서 신청했어요.', scores: [3,3,2,3,3,4,3,4], isDemo: true },
+  { id: 'd9', nick: '캠퍼스기타', gender: 'M', age: 24, school: '부산대학교', major: '전자공학과', mode: '3:3', avoidMajor: true, avoidSchool: false, bio: '밴드 동아리 출신이고 얘기 잘 들어주는 편이에요.', scores: [4,4,5,3,5,4,3,3], isDemo: true },
+  { id: 'd10', nick: '아침토스트', gender: 'M', age: 22, school: '경북대학교', major: '행정학과', mode: '3:3', avoidMajor: true, avoidSchool: false, bio: '보드게임이랑 방탈출 좋아합니다.', scores: [3,5,4,4,4,3,2,3], isDemo: true },
+  { id: 'd11', nick: '소나기우산', gender: 'M', age: 23, school: '중앙대학교', major: '사회학과', mode: '3:3', avoidMajor: true, avoidSchool: false, bio: '편한 분위기에서 다양한 전공 친구 만나고 싶어요.', scores: [4,4,3,3,4,4,3,5], isDemo: true },
+  { id: 'd12', nick: '오렌지주스', gender: 'F', age: 22, school: '고려대학교', major: '식품영양학과', mode: '3:3', avoidMajor: true, avoidSchool: false, bio: '에너지 밝은 편이라 여럿이 모이는 3:3 기대돼요!', scores: [4,5,5,4,5,4,3,3], isDemo: true },
+  { id: 'd13', nick: '유자차한모금', gender: 'F', age: 23, school: '경희대학교', major: '관광학과', mode: '3:3', avoidMajor: true, avoidSchool: false, bio: '여행 계획 짜고 얘기 나누는 거 좋아해요.', scores: [4,4,4,3,4,4,4,3], isDemo: true },
+  { id: 'd14', nick: '도서관토끼', gender: 'F', age: 24, school: '창원대학교', major: '영어영문학과', mode: '3:3', avoidMajor: true, avoidSchool: false, bio: '다정하고 예의 바른 대화가 제일 중요하다고 생각해요.', scores: [3,3,3,3,3,5,3,4], isDemo: true }
+];
+
+const APP_PREFIX = 'sai_app_';
+const ROUND_PREFIX = 'sai_round_';
+const ACCEPT_PREFIX = 'sai_acc_';
+const INIT_KEY = 'sai_initialized';
+
+let selectedGender = 'M';
+let selectedMode = '1:1';
+let runMode = 'ALL';
+let surveyVals = [3,3,3,3,3,3,3,3];
+
+function setDbStatus(mode, text) {
+  dbMode = mode;
+  const el = document.getElementById('db-status');
+  if (!el) return;
+  el.textContent = text;
+  if (mode === 'supabase') {
+    el.style.color = 'var(--green)';
+    el.style.background = 'var(--green-soft)';
+  } else {
+    el.style.color = 'var(--ink-2)';
+    el.style.background = 'var(--surface-sub)';
+  }
+}
+
+function rowToApplicant(r) {
+  return {
+    id: r.id,
+    nick: r.nick,
+    gender: r.gender,
+    age: r.age,
+    school: r.school,
+    major: r.major,
+    mode: r.mode,
+    avoidMajor: !!r.avoid_major,
+    avoidSchool: !!r.avoid_school,
+    bio: r.bio || '',
+    scores: Array.isArray(r.scores) ? r.scores.map(Number) : [3,3,3,3,3,3,3,3],
+    isDemo: !!r.is_demo
+  };
+}
+
+function applicantToRow(a) {
+  return {
+    id: a.id,
+    nick: a.nick,
+    gender: a.gender,
+    age: a.age,
+    school: a.school,
+    major: a.major,
+    mode: a.mode,
+    avoid_major: !!a.avoidMajor,
+    avoid_school: !!a.avoidSchool,
+    bio: a.bio || '',
+    scores: a.scores,
+    is_demo: !!a.isDemo
+  };
+}
+
+function initLocalIfNeeded() {
+  if (!localStorage.getItem(INIT_KEY)) {
+    DEMO_APPLICANTS.forEach(a => localStorage.setItem(APP_PREFIX + a.id, JSON.stringify(a)));
+    localStorage.setItem(INIT_KEY, '1');
+  }
+}
+
+function readLocalApplicants() {
+  const list = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(APP_PREFIX)) {
+      try { list.push(JSON.parse(localStorage.getItem(k))); } catch {}
+    }
+  }
+  return list.sort((a, b) => (a.isDemo === b.isDemo ? a.id.localeCompare(b.id) : (a.isDemo ? 1 : -1)));
+}
+
+function readLocalRounds() {
+  const list = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(ROUND_PREFIX)) {
+      try { list.push(JSON.parse(localStorage.getItem(k))); } catch {}
+    }
+  }
+  return list.sort((a, b) => b.roundNo - a.roundNo);
+}
+
+async function syncFromSupabase() {
+  if (!sb) {
+    setDbStatus('local', '로컬 모드');
+    initLocalIfNeeded();
+    stateApplicants = readLocalApplicants();
+    stateRounds = readLocalRounds();
+    rebuildHistory();
+    renderAll();
+    return;
+  }
+  try {
+    const [appRes, rndRes, matRes, hisRes] = await Promise.all([
+      sb.from('applicants').select('*').order('is_demo', { ascending: true }).order('created_at', { ascending: false }),
+      sb.from('matching_rounds').select('*').order('round_no', { ascending: false }),
+      sb.from('matches').select('*').order('created_at', { ascending: true }),
+      sb.from('pair_history').select('pair_key')
+    ]);
+    if (appRes.error) throw appRes.error;
+    if (rndRes.error) throw rndRes.error;
+    if (matRes.error) throw matRes.error;
+    if (hisRes.error) throw hisRes.error;
+
+    stateApplicants = (appRes.data || []).map(rowToApplicant);
+    const byRound = {};
+    (matRes.data || []).forEach(m => {
+      if (!byRound[m.round_id]) byRound[m.round_id] = [];
+      byRound[m.round_id].push({
+        id: m.id,
+        mode: m.mode,
+        score: m.score,
+        members: Array.isArray(m.members_snapshot) ? m.members_snapshot : [],
+        topics: Array.isArray(m.keywords) ? m.keywords : [],
+        accepted: Array.isArray(m.accepted_ids) && m.accepted_ids.length > 0
+      });
+    });
+
+    stateRounds = (rndRes.data || []).map(r => ({
+      id: r.id,
+      roundNo: r.round_no,
+      createdAt: new Date(r.created_at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+      matches: byRound[r.id] || [],
+      unmatchedCount: r.unmatched_count || 0,
+      unmatchedNicks: Array.isArray(r.unmatched_nicks) ? r.unmatched_nicks : []
+    }));
+
+    stateHistory = new Set((hisRes.data || []).map(h => h.pair_key));
+    setDbStatus('supabase', 'Supabase 연결됨');
+    renderAll();
+  } catch (err) {
+    console.warn('Supabase fallback to local:', err);
+    setDbStatus('local', 'DB 테이블 대기중 · 로컬');
+    initLocalIfNeeded();
+    stateApplicants = readLocalApplicants();
+    stateRounds = readLocalRounds();
+    rebuildHistory();
+    renderAll();
+  }
+}
+
+function getPairKey(id1, id2) {
+  return id1 < id2 ? `${id1}__${id2}` : `${id2}__${id1}`;
+}
+
+function rebuildHistory() {
+  const set = new Set();
+  stateRounds.forEach(r => {
+    r.matches.forEach(m => {
+      const ids = m.members.map(x => x.id);
+      for (let i = 0; i < ids.length; i++) {
+        for (let j = i + 1; j < ids.length; j++) set.add(getPairKey(ids[i], ids[j]));
+      }
+    });
+  });
+  stateHistory = set;
+}
+
+function getApplicants() { return stateApplicants; }
+function getRounds() { return stateRounds; }
+function getHistoryPairs() { return stateHistory; }
+
+
+let dbFilter = 'all';
+
+function setDbFilter(val) {
+  dbFilter = val;
+  document.getElementById('db-filter').querySelectorAll('.seg-btn').forEach(b => {
+    b.classList.toggle('selected', b.dataset.val === val);
+  });
+  renderDbTable();
+}
+
+function getFilteredDbRows() {
+  const q = (document.getElementById('db-search')?.value || '').trim().toLowerCase();
+  return stateApplicants.filter(u => {
+    const meta = parseSaiMeta(u);
+    if (dbFilter === 'real' && u.isDemo) return false;
+    if (dbFilter === 'student' && meta.userType !== 'student') return false;
+    if (dbFilter === 'non_student' && meta.userType !== 'non_student') return false;
+    if (q) {
+      const hay = [u.nick, u.school, u.major, meta.region, meta.cleanBio, u.mode, formatUserTypeLabel(meta.userType), formatTargetsLabel(meta.targets)].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+
+async function removeApplicant(id) {
+  if (!confirm('이 신청자를 DB에서 삭제할까요?')) return;
+  try {
+    if (sb && dbMode === 'supabase') {
+      const { error } = await sb.from('applicants').delete().eq('id', id);
+      if (error) throw error;
+    }
+    stateApplicants = stateApplicants.filter(x => x.id !== id);
+    if (typeof saveState === 'function') saveState();
+    renderAll();
+    showToast('삭제했어요.');
+  } catch (ex) {
+    showToast('삭제 실패: ' + (ex.message || '오류'));
+  }
+}
+
+function renderDbTable() {
+  const wrap = document.getElementById('db-list');
+  const cnt = document.getElementById('db-count');
+  if (!wrap) return;
+  const rows = getFilteredDbRows();
+  if (cnt) cnt.textContent = rows.length;
+  if (!rows.length) {
+    wrap.innerHTML = '<div style="text-align:center;padding:32px 12px;color:var(--ink-3);font-size:14px;">조건에 맞는 신청자가 없어요.</div>';
+    return;
+  }
+  wrap.innerHTML = rows.map(u => {
+    const meta = parseSaiMeta(u);
+    const schoolDisp = String(u.school || '').replace('[비대학생] ', '');
+    const genderLabel = u.gender === 'M' ? '남' : '여';
+    const typePill = meta.userType === 'non_student'
+      ? '<span class="pill pill-green">대학생 아님</span>'
+      : '<span class="pill pill-blue">대학생</span>';
+    const srcPill = u.isDemo
+      ? '<span class="pill pill-gray">예시</span>'
+      : '<span class="pill pill-blue">실제</span>';
+    const prioPill = (!u.isDemo && meta.hasPriority)
+      ? '<span class="pill pill-green">우선매칭</span>'
+      : (!u.isDemo ? '<span class="pill pill-gray">후순위</span>' : '');
+    const photoHtml = meta.photo
+      ? `<img src="${meta.photo}" alt="사진" style="width:56px;height:56px;border-radius:10px;object-fit:cover;border:1px solid var(--line);flex-shrink:0;">`
+      : '';
+    const bodyStats = (meta.height || meta.weight)
+      ? `${meta.height ? meta.height + 'cm' : '키 미공개'} · ${meta.weight ? meta.weight + 'kg' : '몸무게 미공개'}`
+      : '키·몸무게 미공개';
+    const faceLine = (meta.myFace || (meta.wantFaces && meta.wantFaces[0] !== '상관없음'))
+      ? `내 얼굴상: ${meta.myFace || '미선택'} · 희망: ${(meta.wantFaces || ['상관없음']).join(', ')}`
+      : '';
+    const scoresStr = Array.isArray(u.scores) ? u.scores.join(',') : '-';
+    return `
+      <div style="border-bottom:1px solid var(--line);padding:14px 0;">
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          ${photoHtml}
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+              <div style="font-size:15px;font-weight:700;color:var(--ink);">
+                ${u.nick} <span style="font-weight:500;color:var(--ink-2);font-size:13px;">${genderLabel} · ${u.age}세</span>
+              </div>
+              <div style="display:flex;gap:4px;align-items:center;">
+                ${prioPill}
+                ${srcPill}
+                <button type="button" onclick="removeApplicant('${u.id}')" style="border:none;background:none;color:var(--red);font-size:12.5px;font-weight:600;cursor:pointer;padding:2px 6px;">삭제</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;">
+              ${typePill}
+              <span class="pill pill-gray">희망: ${formatTargetsLabel(meta.targets)}</span>
+              ${meta.region ? `<span class="pill pill-gray">${meta.region}</span>` : ""} <span class="pill pill-gray">${u.mode}</span>
+            </div>
+            <div style="font-size:13.5px;color:var(--ink-2);line-height:1.45;">
+              <div><strong>${schoolDisp}</strong> · ${u.major} · ${bodyStats}</div>
+              ${faceLine ? `<div style="margin-top:2px;color:var(--blue);font-size:13px;">${faceLine}</div>` : ''}
+              <div style="margin-top:2px;">${meta.cleanBio || '-'}</div>
+              <div style="margin-top:3px;font-size:12px;color:var(--ink-3);">성향 8문항: [${scoresStr}]</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function downloadDbCsv() {
+  const rows = getFilteredDbRows();
+  const header = ['id','nick','gender','age','user_type','target_types','region','school_or_region','major_or_job','mode','height_cm','weight_kg','my_face','want_faces','has_photo','priority','avoid_major','avoid_school','bio','scores','is_demo'];
+  const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const lines = [header.join(',')];
+  rows.forEach(u => {
+    const meta = parseSaiMeta(u);
+    lines.push([
+      u.id, u.nick, u.gender, u.age,
+      formatUserTypeLabel(meta.userType),
+      formatTargetsLabel(meta.targets),
+      meta.region || '',
+      String(u.school || '').replace('[비대학생] ', ''),
+      u.major, u.mode, meta.height || '', meta.weight || '', meta.myFace || '', (meta.wantFaces || []).join('|'), meta.photo ? 'Y' : 'N', meta.hasPriority ? '우선' : '후순위', u.avoidMajor, u.avoidSchool,
+      meta.cleanBio,
+      Array.isArray(u.scores) ? u.scores.join('|') : '',
+      u.isDemo ? 'demo' : 'real'
+    ].map(esc).join(','));
+  });
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sai-applicants-db.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('CSV 파일을 저장했어요!');
+}
+
+function renderAll() {
+  renderStats();
+  renderPool(); renderDbTable(); renderDbTable();
+  renderResults();
+}
+
+function goTab(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  sessionStorage.setItem('sai_active_tab', name);
+  if (name === 'home') renderStats();
+  if (name === 'match') renderPool(); renderDbTable();
+  if (name === 'results') renderResults();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function pickModeAndApply(mode) {
+  selectChip('mode', mode);
+  goTab('apply');
+}
+
+function selectChip(group, val) {
+  if (group === 'gender') selectedGender = val;
+  if (group === 'mode') selectedMode = val;
+  document.getElementById(group + '-chips').querySelectorAll('.seg-btn').forEach(c => {
+    c.classList.toggle('selected', c.dataset.val === val);
+  });
+}
+
+function selectRunMode(val) {
+  runMode = val;
+  document.getElementById('run-mode-chips').querySelectorAll('.seg-btn').forEach(c => {
+    c.classList.toggle('selected', c.dataset.val === val);
+  });
+}
+
+function renderSurvey() {
+  const _sc = document.getElementById('survey-container'); if (!_sc) return; _sc.innerHTML = QUESTIONS.map((q, idx) => `
+    <div class="q-item">
+      <div class="q-label">${idx + 1}. ${q.label}</div>
+      <div class="q-ends"><span>${q.left}</span><span>${q.right}</span></div>
+      <div class="likert">
+        ${[1,2,3,4,5].map(n => `
+          <button type="button" class="likert-btn ${surveyVals[idx] === n ? 'selected' : ''}" onclick="setSurvey(${idx},${n})">${n}</button>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function setSurvey(idx, val) {
+  surveyVals[idx] = val;
+  renderSurvey();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+async function handleApply(e) {
+  e.preventDefault();
+  const err = document.getElementById('apply-error');
+  err.style.display = 'none';
+  const nick = document.getElementById('f-nick').value.trim();
+  const age = Number(document.getElementById('f-age').value);
+  const school = document.getElementById('f-school').value.trim();
+  const major = document.getElementById('f-major').value.trim();
+  const bio = document.getElementById('f-bio').value.trim() || '서로 존중하며 편하게 대화하고 싶어요.';
+  const avoidMajor = document.getElementById('f-avoid-major').checked;
+  const avoidSchool = document.getElementById('f-avoid-school').checked;
+  const consent = document.getElementById('f-consent').checked;
+
+  if (!nick || !school || !major || !consent) {
+    err.textContent = '필수 항목과 정보 제공 동의를 확인해 주세요.';
+    err.style.display = 'block';
+    return;
+  }
+
+  const applicant = {
+    id: 'u' + Date.now(),
+    nick, gender: selectedGender, age, school, major,
+    mode: selectedMode, avoidMajor, avoidSchool, bio,
+    scores: [...surveyVals], isDemo: false
+  };
+
+  if (dbMode === 'supabase' && sb) {
+    const { error } = await sb.from('applicants').insert(applicantToRow(applicant));
+    if (error) {
+      err.textContent = 'Supabase 저장 실패: ' + error.message;
+      err.style.display = 'block';
+      return;
+    }
+    stateApplicants.unshift(applicant);
+  } else {
+    localStorage.setItem(APP_PREFIX + applicant.id, JSON.stringify(applicant));
+    stateApplicants = readLocalApplicants();
+  }
+
+  document.getElementById('apply-form').reset();
+  surveyVals = [3,3,3,3,3,3,3,3];
+  renderSurvey();
+  selectChip('gender', 'M');
+  selectChip('mode', '1:1');
+  renderAll();
+  showToast(dbMode === 'supabase' ? 'Supabase에 저장 완료!' : '신청 완료! 매칭 탭에서 바로 돌려 보세요.');
+  goTab('match');
+}
+
+function renderStats() {
+  const apps = getApplicants();
+  const rounds = getRounds();
+  const mCount = apps.filter(a => a.gender === 'M').length;
+  const fCount = apps.filter(a => a.gender === 'F').length;
+  const total = apps.length || 1;
+  const mPct = Math.round((mCount / total) * 100);
+  const totalTeams = rounds.reduce((s, r) => s + r.matches.length, 0);
+
+  document.getElementById('stat-total').textContent = apps.length;
+  document.getElementById('stat-rounds').textContent = rounds.length;
+  document.getElementById('stat-teams').textContent = totalTeams;
+  document.getElementById('ratio-m-label').textContent = `남성 ${mCount}명 (${mPct}%)`;
+  document.getElementById('ratio-f-label').textContent = `여성 ${fCount}명 (${100 - mPct}%)`;
+  document.getElementById('ratio-m-bar').style.width = mPct + '%';
+  document.getElementById('ratio-f-bar').style.width = (100 - mPct) + '%';
+}
+
+function renderPool() {
+  const apps = getApplicants();
+  document.getElementById('pool-count').textContent = apps.length;
+  document.getElementById('applicant-list').innerHTML = apps.map(a => `
+    <div class="person-row">
+      <div style="min-width:0;">
+        <div class="person-name">
+          <span>${esc(a.nick)}</span>
+          <span style="font-weight:400;color:var(--ink-3);font-size:13.5px;">${a.age}세</span>
+          <span class="pill ${a.isDemo ? '' : 'pill-green'}">${a.isDemo ? '예시' : '신청'}</span>
+        </div>
+        <div class="person-meta">${esc(a.school)} · ${esc(a.major)}</div>
+        <p class="person-bio">${esc(a.bio)}</p>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">
+        <span class="pill pill-blue">${a.mode}</span>
+        <span class="pill">${a.gender === 'M' ? '남성' : '여성'}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function addQuickSamplePair() {
+  const schools = ['서울대학교','한양대학교','서강대학교','이화여자대학교','창원대학교','부산대학교','충남대학교'];
+  const majors = ['컴퓨터공학','경영학','심리학','간호학','디자인','보건학','사회학'];
+  const nickM = ['따뜻한아메','저녁산책','우산챙겨','책방지기'];
+  const nickF = ['복숭아티','오후햇살','작은노트','하늘구름'];
+  const modes = ['1:1','2:2','3:3'];
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const randScores = () => Array.from({length: 8}, () => 2 + Math.floor(Math.random() * 4));
+  const mMode = pick(modes);
+  const ts = Date.now();
+  const m = { id: 's' + ts + 'm', nick: pick(nickM) + (ts % 90 + 10), gender: 'M', age: 21 + (ts % 5), school: pick(schools), major: pick(majors), mode: mMode, avoidMajor: true, avoidSchool: false, bio: '말이 잘 통하는 친구랑 편하게 이야기 나눠보고 싶어요.', scores: randScores(), isDemo: true };
+  const f = { id: 's' + ts + 'f', nick: pick(nickF) + ((ts + 7) % 90 + 10), gender: 'F', age: 21 + ((ts + 1) % 4), school: pick(schools), major: pick(majors), mode: mMode, avoidMajor: true, avoidSchool: false, bio: '재미있는 대화 주제 많았으면 좋겠어요!', scores: randScores(), isDemo: true };
+
+  if (dbMode === 'supabase' && sb) {
+    const { error } = await sb.from('applicants').insert([applicantToRow(m), applicantToRow(f)]);
+    if (error) { showToast('추가 실패: ' + error.message); return; }
+    stateApplicants.push(m, f);
+  } else {
+    localStorage.setItem(APP_PREFIX + m.id, JSON.stringify(m));
+    localStorage.setItem(APP_PREFIX + f.id, JSON.stringify(f));
+    stateApplicants = readLocalApplicants();
+  }
+  renderPool(); renderDbTable();
+  renderStats();
+  showToast(`남녀 1쌍(${mMode}) 추가됐어요`);
+}
+
+function compatScore(a, b) {
+  let diffSum = 0;
+  for (let i = 0; i < QUESTIONS.length; i++) diffSum += Math.abs(a.scores[i] - b.scores[i]);
+  return Math.max(40, Math.round((1 - diffSum / (QUESTIONS.length * 4)) * 100));
+}
+
+function commonTopics(members) {
+  return QUESTIONS.map((q, i) => {
+    const vals = members.map(m => m.scores[i]);
+    return { tag: q.tag, spread: Math.max(...vals) - Math.min(...vals) };
+  }).sort((x, y) => x.spread - y.spread).slice(0, 2).map(x => x.tag);
+}
+
+function pairAllowed(a, b, history, noRepeat, avoidMajor, avoidSchool) {
+  if (noRepeat && history.has(getPairKey(a.id, b.id))) return false;
+  if (!isMutualTypeCompatible(a, b)) return false;
+  const bothStudents = parseSaiMeta(a).userType === 'student' && parseSaiMeta(b).userType === 'student' && a.school !== '대학생' && b.school !== '대학생';
+  if (bothStudents && (avoidMajor || a.avoidMajor || b.avoidMajor) && a.school === b.school && a.major === b.major) return false;
+  if (bothStudents && (avoidSchool || a.avoidSchool || b.avoidSchool) && a.school === b.school) return false;
+  return true;
+}
+
+function matchPairs1v1(males, females, history, noRepeat, avoidMajor, avoidSchool) {
+  const usedM = new Set(), usedF = new Set(), matches = [], edges = [];
+  for (const m of males) for (const f of females) {
+    if (pairAllowed(m, f, history, noRepeat, avoidMajor, avoidSchool)) edges.push({ m, f, score: compatScore(m, f) });
+  }
+  edges.sort((x, y) => ((parseSaiMeta(y.m).priorityScore + parseSaiMeta(y.f).priorityScore) - (parseSaiMeta(x.m).priorityScore + parseSaiMeta(x.f).priorityScore)) || (y.score - x.score));
+  for (const e of edges) {
+    if (!usedM.has(e.m.id) && !usedF.has(e.f.id)) {
+      usedM.add(e.m.id); usedF.add(e.f.id);
+      matches.push({ mode: '1:1', score: e.score, members: [e.m, e.f], topics: commonTopics([e.m, e.f]) });
+    }
+  }
+  for (let i = 0; i < matches.length; i++) for (let j = i + 1; j < matches.length; j++) {
+    const [m1, f1] = matches[i].members, [m2, f2] = matches[j].members;
+    if (!pairAllowed(m1, f2, history, noRepeat, avoidMajor, avoidSchool) || !pairAllowed(m2, f1, history, noRepeat, avoidMajor, avoidSchool)) continue;
+    const s1 = compatScore(m1, f2), s2 = compatScore(m2, f1);
+    if (s1 + s2 > matches[i].score + matches[j].score) {
+      matches[i] = { mode: '1:1', score: s1, members: [m1, f2], topics: commonTopics([m1, f2]) };
+      matches[j] = { mode: '1:1', score: s2, members: [m2, f1], topics: commonTopics([m2, f1]) };
+    }
+  }
+  return { matches, unmatched: [...males.filter(m => !usedM.has(m.id)), ...females.filter(f => !usedF.has(f.id))] };
+}
+
+function matchGroup(mode, sizePerGender, males, females, history, noRepeat, avoidMajor, avoidSchool) {
+  const mPool = [...males], fPool = [...females], matches = [];
+  while (mPool.length >= sizePerGender && fPool.length >= sizePerGender) {
+    const teamM = [mPool.shift()], teamF = [];
+    for (let k = 0; k < sizePerGender; k++) {
+      let bestIdx = -1, bestScore = -1;
+      for (let i = 0; i < fPool.length; i++) {
+        const cand = fPool[i];
+        if (![...teamM, ...teamF].every(mem => pairAllowed(mem, cand, history, noRepeat, avoidMajor, avoidSchool))) continue;
+        const avg = teamM.reduce((s, mem) => s + compatScore(mem, cand), 0) / teamM.length;
+        if (avg > bestScore) { bestScore = avg; bestIdx = i; }
+      }
+      if (bestIdx === -1) break;
+      teamF.push(fPool.splice(bestIdx, 1)[0]);
+    }
+    if (teamF.length < sizePerGender) { mPool.push(...teamM); fPool.push(...teamF); break; }
+    while (teamM.length < sizePerGender) {
+      let bestIdx = -1, bestScore = -1;
+      for (let i = 0; i < mPool.length; i++) {
+        const cand = mPool[i];
+        if (![...teamM, ...teamF].every(mem => pairAllowed(mem, cand, history, noRepeat, avoidMajor, avoidSchool))) continue;
+        const avg = teamF.reduce((s, mem) => s + compatScore(mem, cand), 0) / teamF.length;
+        if (avg > bestScore) { bestScore = avg; bestIdx = i; }
+      }
+      if (bestIdx === -1) break;
+      teamM.push(mPool.splice(bestIdx, 1)[0]);
+    }
+    if (teamM.length < sizePerGender) { mPool.push(...teamM); fPool.push(...teamF); break; }
+    let sum = 0, cnt = 0;
+    for (const m of teamM) for (const f of teamF) { sum += compatScore(m, f); cnt++; }
+    const members = [...teamM, ...teamF];
+    matches.push({ mode, score: Math.round(sum / cnt), members, topics: commonTopics(members) });
+  }
+  return { matches, unmatched: [...mPool, ...fPool] };
+}
+
+async function runMatching() {
+  const apps = getApplicants();
+  const history = getHistoryPairs();
+  const noRepeat = document.getElementById('opt-no-repeat').checked;
+  const avoidMajor = document.getElementById('opt-avoid-major').checked;
+  const avoidSchool = document.getElementById('opt-avoid-school').checked;
+  const modes = runMode === 'ALL' ? ['1:1', '2:2', '3:3'] : [runMode];
+  const allMatches = [], allUnmatched = [];
+
+  for (const mode of modes) {
+    const males = apps.filter(a => a.mode === mode && a.gender === 'M');
+    const females = apps.filter(a => a.mode === mode && a.gender === 'F');
+    const res = mode === '1:1'
+      ? matchPairs1v1(males, females, history, noRepeat, avoidMajor, avoidSchool)
+      : matchGroup(mode, mode === '2:2' ? 2 : 3, males, females, history, noRepeat, avoidMajor, avoidSchool);
+    allMatches.push(...res.matches);
+    allUnmatched.push(...res.unmatched);
+  }
+
+  const rounds = getRounds();
+  const roundNo = rounds.length ? rounds[0].roundNo + 1 : 1;
+  const roundId = 'r_' + Date.now();
+  const unmatchedNicks = allUnmatched.map(x => `${x.nick}(${x.mode})`);
+
+  if (dbMode === 'supabase' && sb) {
+    const { error: rErr } = await sb.from('matching_rounds').insert({
+      id: roundId,
+      round_no: roundNo,
+      run_mode: runMode,
+      no_repeat: noRepeat,
+      avoid_major: avoidMajor,
+      avoid_school: avoidSchool,
+      unmatched_count: allUnmatched.length,
+      unmatched_nicks: unmatchedNicks
+    });
+    if (rErr) { showToast('회차 저장 실패: ' + rErr.message); return; }
+
+    const matchRows = allMatches.map((m, idx) => ({
+      id: `${roundId}_m${idx}`,
+      round_id: roundId,
+      mode: m.mode,
+      score: m.score,
+      keywords: m.topics,
+      member_ids: m.members.map(x => x.id),
+      members_snapshot: m.members,
+      accepted_ids: []
+    }));
+    if (matchRows.length) {
+      const { error: mErr } = await sb.from('matches').insert(matchRows);
+      if (mErr) { showToast('매칭 저장 실패: ' + mErr.message); return; }
+    }
+
+    const pairRows = [];
+    allMatches.forEach(m => {
+      const ids = m.members.map(x => x.id);
+      for (let i = 0; i < ids.length; i++) {
+        for (let j = i + 1; j < ids.length; j++) {
+          pairRows.push({ pair_key: getPairKey(ids[i], ids[j]), round_no: roundNo });
+        }
+      }
+    });
+    if (pairRows.length) {
+      await sb.from('pair_history').upsert(pairRows, { onConflict: 'pair_key' });
+    }
+    await syncFromSupabase();
+  } else {
+    localStorage.setItem(ROUND_PREFIX + roundNo, JSON.stringify({
+      roundNo,
+      createdAt: new Date().toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+      matches: allMatches,
+      unmatchedCount: allUnmatched.length,
+      unmatchedNicks
+    }));
+    stateRounds = readLocalRounds();
+    rebuildHistory();
+    renderAll();
+  }
+
+  showToast(`${roundNo}회차 매칭 완료 · ${allMatches.length}팀`);
+  goTab('results');
+}
+
+async function toggleAccept(roundIdOrNo, idx, matchId) {
+  if (dbMode === 'supabase' && sb && matchId) {
+    const rnd = stateRounds.find(r => r.id === roundIdOrNo);
+    const mat = rnd && rnd.matches[idx];
+    if (!mat) return;
+    const nextAccepted = !mat.accepted;
+    const acceptedIds = nextAccepted ? mat.members.map(m => m.id) : [];
+    const { error } = await sb.from('matches').update({ accepted_ids: acceptedIds }).eq('id', matchId);
+    if (error) { showToast('상태 저장 실패: ' + error.message); return; }
+    mat.accepted = nextAccepted;
+    renderResults();
+    return;
+  }
+  const key = `${roundIdOrNo}_${idx}`;
+  const cur = localStorage.getItem(ACCEPT_PREFIX + key) === '1';
+  localStorage.setItem(ACCEPT_PREFIX + key, cur ? '0' : '1');
+  renderResults();
+}
+
+function renderResults() {
+  const rounds = getRounds();
+  const sumEl = document.getElementById('results-summary');
+  const el = document.getElementById('results-container');
+
+  if (!rounds.length) {
+    sumEl.innerHTML = '';
+    el.innerHTML = `
+      <div class="section empty">
+        <div style="font-size:16px;font-weight:600;color:var(--ink);margin-bottom:6px;">아직 매칭 결과가 없어요</div>
+        <div style="margin-bottom:18px;">매칭 탭에서 첫 회차를 바로 실행해 보세요.</div>
+        <button class="btn btn-primary" onclick="goTab('match')">매칭 실행하러 가기</button>
+      </div>`;
+    return;
+  }
+
+  const totalTeams = rounds.reduce((s, r) => s + r.matches.length, 0);
+  sumEl.innerHTML = `
+    <div class="note-box" style="display:flex;justify-content:space-between;align-items:center;">
+      <span>누적 <strong>${rounds.length}회차 · ${totalTeams}팀</strong> 매칭 완료</span>
+      <span class="pill pill-blue">${dbMode === 'supabase' ? 'Supabase 동기화' : '로컬 저장'}</span>
+    </div>`;
+
+  el.innerHTML = rounds.map(r => {
+    const cards = r.matches.length ? r.matches.map((m, idx) => {
+      const accepted = dbMode === 'supabase'
+        ? !!m.accepted
+        : (localStorage.getItem(ACCEPT_PREFIX + `${r.roundNo}_${idx}`) === '1');
+      const rRef = dbMode === 'supabase' ? (r.id || '') : r.roundNo;
+      const mRef = m.id || '';
+      return `
+        <div class="match-card">
+          <div class="match-top">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="pill pill-blue">${m.mode}</span>
+              <strong style="font-size:15.5px;">${r.roundNo}회차 · 팀 ${idx + 1}</strong>
+            </div>
+            <div class="match-score">${m.score}%</div>
+          </div>
+          <div class="bar-track" style="margin-bottom:12px;">
+            <div class="bar-m" style="width:${m.score}%;"></div>
+          </div>
+          <div class="member-list">
+            ${m.members.map(mem => `
+              <div class="member-item">
+                <div>
+                  <strong>${esc(mem.nick)}</strong>
+                  <span style="color:var(--ink-3);font-size:12.5px;margin-left:4px;">${mem.gender === 'M' ? '남' : '여'} · ${mem.age}세</span>
+                </div>
+                <span style="color:var(--ink-2);font-size:13px;">${esc(mem.school)} ${esc(mem.major)}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="topic-row">
+            ${(m.topics || []).map(t => `<span class="topic-pill"># ${esc(t)}</span>`).join('')}
+          </div>
+          <button class="btn ${accepted ? 'btn-green' : 'btn-soft'}" style="min-height:46px;font-size:14.5px;" onclick="toggleAccept('${rRef}',${idx},'${mRef}')">
+            ${accepted ? '상호 수락 완료 · 연락처 공개 단계' : '상호 수락 시뮬레이션'}
+          </button>
+        </div>`;
+    }).join('') : `<div class="section empty" style="padding:24px;">조건에 맞는 추가 매칭 조합이 없어요.</div>`;
+
+    const wait = r.unmatchedCount ? `<div class="note-box">대기 인원 ${r.unmatchedCount}명: ${esc((r.unmatchedNicks || []).join(', '))}</div>` : '';
+    return `
+      <div style="margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 8px;">
+          <strong style="font-size:16px;">${r.roundNo}회차</strong>
+          <span class="h-caption">${esc(r.createdAt)}</span>
+        </div>
+        ${cards}
+        ${wait}
+      </div>`;
+  }).join('');
+}
+
+function toggleResetConfirm() {
+  document.getElementById('reset-confirm').classList.toggle('open');
+}
+
+async function resetAllData() {
+  if (dbMode === 'supabase' && sb) {
+    await sb.from('matches').delete().neq('id', '');
+    await sb.from('matching_rounds').delete().neq('id', '');
+    await sb.from('pair_history').delete().neq('pair_key', '');
+    await sb.from('applicants').delete().eq('is_demo', false);
+    const { data: rem } = await sb.from('applicants').select('id');
+    const have = new Set((rem || []).map(x => x.id));
+    const missing = DEMO_APPLICANTS.filter(a => !have.has(a.id)).map(applicantToRow);
+    if (missing.length) await sb.from('applicants').insert(missing);
+    await syncFromSupabase();
+  } else {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('sai_')) keys.push(k);
+    }
+    keys.forEach(k => localStorage.removeItem(k));
+    initLocalIfNeeded();
+    stateApplicants = readLocalApplicants();
+    stateRounds = readLocalRounds();
+    rebuildHistory();
+    renderAll();
+  }
+  document.getElementById('reset-confirm').classList.remove('open');
+  showToast('예시 데이터 14명으로 초기화했어요');
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+renderSurvey();
+syncFromSupabase().then(() => {
+  const lastTab = sessionStorage.getItem('sai_active_tab');
+  if (lastTab && document.getElementById('view-' + lastTab)) goTab(lastTab);
+});
+</script>
+</body>
+</html>

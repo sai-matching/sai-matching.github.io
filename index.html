@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>사이 · 20대 매칭</title>
+<style>
+/*
+  Design direction: Toss-inspired clean utility UI.
+  Cool gray canvas (#F2F4F6), borderless white rounded-24px surfaces,
+  single primary accent (#3182F6), crisp #191F28 typography in Pretendard,
+  generous whitespace, clean list rows with right-aligned metadata/chevrons.
+  Dark mode: #17171C canvas, #202027 surfaces, #F2F4F6 text.
+*/
+
+:root {
+  --bg: #F2F4F6;
+  --surface: #FFFFFF;
+  --surface-sub: #F9FAFB;
+  --surface-active: #F2F4F6;
+  --ink: #191F28;
+  --ink-2: #4E5968;
+  --ink-3: #8B95A1;
+  --line: #E5E8EB;
+  --blue: #3182F6;
+  --blue-hover: #1B64DA;
+  --blue-soft: #E8F3FF;
+  --red: #F04452;
+  --red-soft: #FFEEF0;
+  --green: #03B26C;
+  --green-soft: #E6F7F0;
+  --radius-card: 22px;
+  --radius-btn: 14px;
+  --radius-input: 12px;
+  --nav-h: 64px;
+  --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17171C;
+    --surface: #202027;
+    --surface-sub: #26262F;
+    --surface-active: #2C2C36;
+    --ink: #F2F4F6;
+    --ink-2: #C3C3CC;
+    --ink-3: #8B8B99;
+    --line: #32323D;
+    --blue: #3182F6;
+    --blue-hover: #4A92F8;
+    --blue-soft: #1B2A42;
+    --red: #F46A76;
+    --red-soft: #3B2024;
+    --green: #22C783;
+    --green-soft: #173328;
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  letter-spacing: -0.015em;
+  line-height: 1.45;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 20px);
+}
+
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 16px 24px;
+}
+
+@media (min-width: 860px) {
+  .app { max-width: 720px; padding: 0 24px 36px; }
+}
+
+/* Sticky top header */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg);
+  padding: 14px 2px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-brand {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.header-badge {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--blue);
+  background: var(--blue-soft);
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+/* Views */
+.view { display: none; }
+.view.active { display: block; animation: fade 0.16s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Surfaces */
+.section {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: 22px 20px;
+  margin-bottom: 12px;
+}
+.section-tight {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: 10px 20px;
+  margin-bottom: 12px;
+}
+
+.h-hero {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+  margin: 0 0 8px;
+}
+.h-sub {
+  font-size: 15px;
+  color: var(--ink-2);
+  margin: 0 0 20px;
+  line-height: 1.5;
+}
+.h-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+}
+.h-caption {
+  font-size: 13px;
+  color: var(--ink-3);
+  margin: 0;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--radius-btn);
+  font-family: var(--font);
+  font-size: 15.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.08s ease;
+  text-decoration: none;
+}
+.btn:active { transform: scale(0.985); }
+.btn-primary { background: var(--blue); color: #FFFFFF; }
+.btn-primary:hover { background: var(--blue-hover); }
+.btn-soft { background: var(--blue-soft); color: var(--blue); }
+.btn-gray { background: var(--surface-active); color: var(--ink-2); }
+.btn-green { background: var(--green-soft); color: var(--green); }
+.btn-sm { min-height: 40px; width: auto; padding: 0 14px; font-size: 13.5px; border-radius: 10px; }
+.btn-row { display: flex; gap: 8px; margin-top: 10px; }
+
+/* Toss-style list rows */
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  text-align: left;
+  font-family: var(--font);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 56px;
+}
+.list-row:last-child { border-bottom: none; }
+.list-row.static { cursor: default; }
+.list-row:not(.static):active { opacity: 0.65; }
+.row-left { min-width: 0; }
+.row-title { font-size: 15.5px; font-weight: 600; color: var(--ink); }
+.row-desc { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+.row-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-3);
+  flex-shrink: 0;
+}
+
+/* KPI strip */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.kpi {
+  background: var(--surface-sub);
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+}
+.kpi-num { font-size: 20px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.kpi-label { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+
+/* Clean ratio bar */
+.ratio-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 8px;
+}
+.bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-active);
+  overflow: hidden;
+  display: flex;
+}
+.bar-m { background: var(--blue); transition: width 0.3s ease; }
+.bar-f { background: #93C5FD; transition: width 0.3s ease; }
+
+/* Segmented control */
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 12px;
+  gap: 4px;
+}
+.seg-btn {
+  min-height: 40px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.seg-btn.selected {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Inputs */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 480px) {
+  .form-grid { grid-template-columns: 1fr; }
+}
+.field { margin-bottom: 16px; }
+.field:last-child { margin-bottom: 0; }
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 7px;
+}
+input[type="text"],
+input[type="number"],
+textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: var(--radius-input);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.14s ease;
+}
+input:focus, textarea:focus { border-color: var(--blue); }
+textarea { min-height: 76px; resize: vertical; }
+
+/* Toss-style checkbox row */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.toggle-row:last-child { border-bottom: none; }
+.toggle-text { font-size: 14.5px; font-weight: 500; color: var(--ink); }
+.toggle-sub { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+.toggle-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--blue);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* Survey */
+.q-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.q-item:first-child { padding-top: 4px; }
+.q-item:last-child { border-bottom: none; padding-bottom: 2px; }
+.q-label { font-size: 14.5px; font-weight: 600; margin-bottom: 6px; }
+.q-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-bottom: 8px;
+}
+.likert {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.likert-btn {
+  min-height: 44px;
+  border-radius: 10px;
+  border: none;
+  background: var(--bg);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.likert-btn.selected {
+  background: var(--blue);
+  color: #FFFFFF;
+}
+
+/* Status pills */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink-2);
+}
+.pill-blue { background: var(--blue-soft); color: var(--blue); }
+.pill-green { background: var(--green-soft); color: var(--green); }
+.pill-red { background: var(--red-soft); color: var(--red); }
+
+/* Applicant rows */
+.person-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.person-row:last-child { border-bottom: none; }
+.person-name { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.person-meta { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+.person-bio { font-size: 13.5px; color: var(--ink-2); margin: 4px 0 0; }
+
+/* Match card */
+.match-card {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  margin-bottom: 12px;
+}
+.match-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.match-score {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+.member-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+.member-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface-sub);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 14px;
+}
+.topic-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.topic-pill {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--bg);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* Inline alert */
+.note-box {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 13px 16px;
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-bottom: 12px;
+  line-height: 1.45;
+}
+.err-box {
+  background: var(--red-soft);
+  color: var(--red);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: none;
+}
+.inline-confirm {
+  background: var(--surface-sub);
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 10px;
+  display: none;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.inline-confirm.open { display: block; }
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--blue);
+  text-decoration: none;
+  padding: 4px 0;
+}
+
+.empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--ink-3);
+  font-size: 14.5px;
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+  z-index: 50;
+}
+.nav-inner {
+  max-width: 560px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.nav-btn {
+  min-height: 50px;
+  border: none;
+  background: transparent;
+  color: var(--ink-3);
+  font-family: var(--font);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.nav-btn svg { width: 22px; height: 22px; stroke-width: 1.9; }
+.nav-btn.active { color: var(--ink); }
+.nav-btn.active svg { color: var(--blue); stroke-width: 2.2; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+  background: #191F28;
+  color: #FFFFFF;
+  padding: 11px 18px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  z-index: 80;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+
+.multi-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.multi-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+.multi-btn.selected {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.multi-btn .chk {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.face-chip {
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+.face-chip.selected {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.photo-box {
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  background: #f8fafc;
+}
+.photo-preview {
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 14px;
+  margin: 0 auto 10px;
+  display: block;
+  border: 1px solid var(--line);
+}
+.hint-note {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  margin-top: 4px;
+  line-height: 1.45;
+}
+.hint-note strong {
+  color: var(--blue);
+}
+</style>
+<style>
+.bottom-nav .nav-inner { grid-template-columns: repeat(3, 1fr); }
+.done-box {
+  text-align: center;
+  padding: 28px 20px;
+}
+.done-check {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--green-soft);
+  color: var(--green);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+.step-item {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.step-item:last-child { border-bottom: none; }
+.step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.step-title { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+.step-desc { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-brand">사이</div>
+    <span class="header-badge">오픈 이벤트 무료</span>
+  </header>
+
+  <!-- HOME (사용자용: 통계·DB 상태 노출 없음) -->
+  <section id="view-home" class="view active">
+    <div class="section">
+      <h1 class="h-hero">갈등 대신 대화로,<br>말이 통하는 사람 만나기</h1>
+      <p class="h-sub">학교 정보와 8가지 대화 성향만으로 겹치지 않게 매칭해 드려요. 정액제 없이 오픈 이벤트 동안 무료로 신청할 수 있어요.</p>
+      <div class="stack">
+        <button class="btn btn-primary" onclick="goTab('apply')">무료로 신청하기</button>
+        <button class="btn btn-gray" onclick="goTab('guide')">어떻게 진행되나요?</button>
+      </div>
+    </div>
+
+    <div class="section-tight">
+      <button class="list-row" onclick="pickModeAndApply('1:1')">
+        <div>
+          <div class="row-title">1:1 대화</div>
+          <div class="row-sub">가장 잘 맞는 한 사람과 차분하게</div>
+        </div>
+        <div class="row-right">
+          <span class="pill pill-blue">신청</span>
+          <span class="chevron">›</span>
+        </div>
+      </button>
+      <button class="list-row" onclick="pickModeAndApply('2:2')">
+        <div>
+          <div class="row-title">2:2 밥약·카페</div>
+          <div class="row-sub">둘둘 모여 부담 없이 가볍게</div>
+        </div>
+        <div class="row-right">
+          <span class="pill pill-blue">신청</span>
+          <span class="chevron">›</span>
+        </div>
+      </button>
+      <button class="list-row" onclick="pickModeAndApply('3:3')">
+        <div>
+          <div class="row-title">3:3 그룹 밋업</div>
+          <div class="row-sub">다양한 학교·학과와 함께</div>
+        </div>
+        <div class="row-right">
+          <span class="pill pill-blue">신청</span>
+          <span class="chevron">›</span>
+        </div>
+      </button>
+    </div>
+
+    <div class="section-tight" style="padding:16px 20px;">
+      <div style="font-size:13.5px;color:var(--ink-2);line-height:1.55;">
+        <strong style="color:var(--ink);">겹침 방지 기본 적용</strong><br>
+        같은 학교·학과나 이전 회차에서 만났던 사람은 자동으로 제외하고 매칭해 드려요.
+      </div>
+    </div>
+  </section>
+
+  <!-- APPLY -->
+  <section id="view-apply" class="view">
+    <div id="apply-done" class="section done-box" style="display:none;">
+      <div class="done-check">✓</div>
+      <h2 class="h-title" style="margin-bottom:8px;">신청이 접수되었어요!</h2>
+      <p class="h-sub" style="margin-bottom:20px;">
+        <strong id="done-nick"></strong> 님의 정보와 대화 성향 응답을 안전하게 저장했어요.<br>
+        매칭이 완료되면 별도로 안내해 드릴게요.
+      </p>
+      <div class="stack">
+        <button class="btn btn-primary" onclick="goTab('home')">홈으로 돌아가기</button>
+        <button class="btn btn-gray" onclick="resetApplyView()">다시 신청하기</button>
+      </div>
+    </div>
+
+    <form id="apply-form" onsubmit="handleApply(event)">
+      <div class="section">
+        <h2 class="h-title">기본 정보</h2>
+        <div class="error-box" id="apply-error"></div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label class="field-label" for="f-nick">닉네임 (한글만)</label>
+            <input class="input" id="f-nick" required maxlength="10" placeholder="예: 따뜻한라떼" oninput="filterKoreanNick(this)">
+          </div>
+          <div class="field">
+            <label class="field-label" for="f-age">나이</label>
+            <select class="input" id="f-age" required>
+              <option value="19">19세</option>
+              <option value="20">20세</option>
+              <option value="21">21세</option>
+              <option value="22">22세</option>
+              <option value="23" selected>23세</option>
+              <option value="24">24세</option>
+              <option value="25">25세</option>
+              <option value="26">26세</option>
+              <option value="27">27세</option>
+              <option value="28">28세</option>
+              <option value="29">29세</option>
+              <option value="30">30세</option>
+              <option value="31">31세</option>
+              <option value="32">32세</option>
+              <option value="33">33세</option>
+              <option value="34">34세</option>
+              <option value="35">35세</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">성별</span>
+          <div class="segmented" id="gender-chips">
+            <button type="button" class="seg-btn selected" data-val="M" onclick="selectChip('gender','M')">남성</button>
+            <button type="button" class="seg-btn" data-val="F" onclick="selectChip('gender','F')">여성</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="f-common-region">만남 희망 지역</label>
+          <select class="input" id="f-common-region" required>
+            <option value="">지역 선택</option>
+            <option value="서울">서울</option>
+            <option value="경기">경기</option>
+            <option value="인천">인천</option>
+            <option value="부산">부산</option>
+            <option value="창원">창원</option>
+            <option value="진주">진주</option>
+            <option value="김해">김해</option>
+            <option value="경남 기타">경남 기타</option>
+            <option value="대구">대구</option>
+            <option value="경북">경북</option>
+            <option value="울산">울산</option>
+            <option value="대전">대전</option>
+            <option value="세종">세종</option>
+            <option value="충남">충남</option>
+            <option value="충북">충북</option>
+            <option value="광주">광주</option>
+            <option value="전남">전남</option>
+            <option value="전북">전북</option>
+            <option value="강원">강원</option>
+            <option value="제주">제주</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <span class="field-label">현재 구분</span>
+          <div class="segmented" id="usertype-chips">
+            <button type="button" class="seg-btn selected" data-val="student" onclick="selectUserType('student')">대학생</button>
+            <button type="button" class="seg-btn" data-val="non_student" onclick="selectUserType('non_student')">대학생 아님</button>
+          </div>
+        </div>
+
+        <div id="student-section">
+          <label class="toggle-row" style="margin-bottom:8px;">
+            <div>
+              <div class="toggle-text">같은 대학 만나기 싫음</div>
+              <div class="toggle-sub">끄면 학교 선택 없이 ‘대학생’으로만 간편 접수돼요</div>
+            </div>
+            <input type="checkbox" id="f-avoid-school" checked onchange="toggleAvoidSchool()">
+          </label>
+
+          <div id="student-fields">
+            <div class="grid-2">
+              <div class="field">
+                <label class="field-label" for="f-school-select">대학교 선택</label>
+                <select class="input" id="f-school-select" onchange="onCustomSelect('school')">
+                  <option value="">대학교 선택</option>
+                <option value="창원대학교">창원대학교</option>
+                <option value="경남대학교">경남대학교</option>
+                <option value="경상국립대학교">경상국립대학교</option>
+                <option value="부산대학교">부산대학교</option>
+                <option value="부경대학교">부경대학교</option>
+                <option value="동아대학교">동아대학교</option>
+                <option value="경북대학교">경북대학교</option>
+                <option value="영남대학교">영남대학교</option>
+                <option value="울산대학교">울산대학교</option>
+                <option value="서울대학교">서울대학교</option>
+                <option value="연세대학교">연세대학교</option>
+                <option value="고려대학교">고려대학교</option>
+                <option value="성균관대학교">성균관대학교</option>
+                <option value="서강대학교">서강대학교</option>
+                <option value="한양대학교">한양대학교</option>
+                <option value="중앙대학교">중앙대학교</option>
+                <option value="경희대학교">경희대학교</option>
+                <option value="한국외국어대학교">한국외국어대학교</option>
+                <option value="서울시립대학교">서울시립대학교</option>
+                <option value="이화여자대학교">이화여자대학교</option>
+                <option value="건국대학교">건국대학교</option>
+                <option value="동국대학교">동국대학교</option>
+                <option value="홍익대학교">홍익대학교</option>
+                <option value="숙명여자대학교">숙명여자대학교</option>
+                <option value="국민대학교">국민대학교</option>
+                <option value="숭실대학교">숭실대학교</option>
+                <option value="세종대학교">세종대학교</option>
+                <option value="인하대학교">인하대학교</option>
+                <option value="아주대학교">아주대학교</option>
+                <option value="충남대학교">충남대학교</option>
+                <option value="전남대학교">전남대학교</option>
+                <option value="전북대학교">전북대학교</option>
+                <option value="강원대학교">강원대학교</option>
+                <option value="제주대학교">제주대학교</option>
+                <option value="KAIST">KAIST</option>
+                <option value="POSTECH">POSTECH</option>
+                <option value="__custom__">직접 입력</option>
+                </select>
+                <input class="input" id="f-school-custom" maxlength="24" placeholder="학교명 직접 입력" style="display:none;margin-top:6px;">
+              </div>
+              <div class="field">
+                <label class="field-label" for="f-major-select">학과·계열 선택</label>
+                <select class="input" id="f-major-select" onchange="onCustomSelect('major')">
+                  <option value="">학과·계열 선택</option>
+                <option value="보건·의약·간호">보건·의약·간호</option>
+                <option value="통계·데이터·수학">통계·데이터·수학</option>
+                <option value="IT·컴퓨터·소프트웨어">IT·컴퓨터·소프트웨어</option>
+                <option value="공학계열">공학계열</option>
+                <option value="자연·과학계열">자연·과학계열</option>
+                <option value="경영·경제·회계">경영·경제·회계</option>
+                <option value="사회과학계열">사회과학계열</option>
+                <option value="인문·어문계열">인문·어문계열</option>
+                <option value="법학·행정계열">법학·행정계열</option>
+                <option value="교육·사범계열">교육·사범계열</option>
+                <option value="예체능계열">예체능계열</option>
+                <option value="__custom__">직접 입력</option>
+                </select>
+                <input class="input" id="f-major-custom" maxlength="24" placeholder="학과명 직접 입력" style="display:none;margin-top:6px;">
+              </div>
+            </div>
+            <label class="toggle-row">
+              <div>
+                <div class="toggle-text">같은 학과도 제외</div>
+                <div class="toggle-sub">동일 학교·학과 사람은 매칭하지 않아요</div>
+              </div>
+              <input type="checkbox" id="f-avoid-major" checked>
+            </label>
+          </div>
+        </div>
+
+        <div id="nonstudent-fields" style="display:none;">
+          <div class="field">
+            <label class="field-label" for="f-job">직업·분야 (선택)</label>
+            <input class="input" id="f-job" maxlength="24" placeholder="예: 직장인, 프리랜서">
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">매칭되고 싶은 사람 (중복 선택 가능)</span>
+          <div class="multi-group" id="target-chips">
+            <button type="button" class="multi-btn selected" data-val="student" onclick="toggleTarget('student')"><span class="chk">✓</span> 대학생</button>
+            <button type="button" class="multi-btn selected" data-val="non_student" onclick="toggleTarget('non_student')"><span class="chk">✓</span> 대학생 아님</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">원하는 만남 형태</span>
+          <div class="segmented" id="mode-chips">
+            <button type="button" class="seg-btn selected" data-val="1:1" onclick="selectChip('mode','1:1')">1:1</button>
+            <button type="button" class="seg-btn" data-val="2:2" onclick="selectChip('mode','2:2')">2:2</button>
+            <button type="button" class="seg-btn" data-val="3:3" onclick="selectChip('mode','3:3')">3:3</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="f-bio">한 줄 소개 (선택)</label>
+          <textarea class="textarea" id="f-bio" maxlength="100" placeholder="평소 좋아하거나 나누고 싶은 대화 주제"></textarea>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="h-title">프로필 & 얼굴상 (선택)</h2>
+        <p class="hint-note" style="margin:-8px 0 14px;">키·몸무게·사진은 공개하지 않아도 되지만, <strong>미등록 시 매칭 후순위</strong>로 배정돼요.</p>
+
+        <div class="grid-2">
+          <div class="field">
+            <label class="field-label" for="f-height">키 (5cm 단위)</label>
+            <select class="input" id="f-height">
+              <option value="">공개 안 함 (매칭 후순위)</option>
+              <option value="145">145cm</option>
+              <option value="150">150cm</option>
+              <option value="155">155cm</option>
+              <option value="160">160cm</option>
+              <option value="165">165cm</option>
+              <option value="170">170cm</option>
+              <option value="175">175cm</option>
+              <option value="180">180cm</option>
+              <option value="185">185cm</option>
+              <option value="190">190cm</option>
+              <option value="195">195cm</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="f-weight">몸무게 (5kg 단위)</label>
+            <select class="input" id="f-weight">
+              <option value="">공개 안 함 (매칭 후순위)</option>
+              <option value="40">40kg</option>
+              <option value="45">45kg</option>
+              <option value="50">50kg</option>
+              <option value="55">55kg</option>
+              <option value="60">60kg</option>
+              <option value="65">65kg</option>
+              <option value="70">70kg</option>
+              <option value="75">75kg</option>
+              <option value="80">80kg</option>
+              <option value="85">85kg</option>
+              <option value="90">90kg</option>
+              <option value="95">95kg</option>
+              <option value="100">100kg</option>
+              <option value="105">105kg</option>
+              <option value="110">110kg</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">본인 사진 (선택)</span>
+          <div class="photo-box">
+            <img id="photo-preview" class="photo-preview" style="display:none;" alt="업로드 미리보기">
+            <input type="file" id="f-photo" accept="image/*" style="display:none;" onchange="handlePhotoPick(event)">
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-gray" style="width:auto;padding:9px 14px;font-size:13.5px;" onclick="document.getElementById('f-photo').click()">사진 선택</button>
+              <button type="button" id="btn-photo-clear" class="btn btn-gray" style="display:none;width:auto;padding:9px 14px;font-size:13.5px;color:#ef4444;" onclick="clearPhoto()">삭제</button>
+            </div>
+            <p class="hint-note"><strong>본인 얼굴이 잘 나온 사진일수록 매칭 확률이 올라가요!</strong><br>안 올려도 되지만, 미등록 시 매칭 후순위가 돼요.</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">내 얼굴상</span>
+          <div class="chip-wrap" id="my-face-chips">
+            <button type="button" class="face-chip" data-val="강아지상" onclick="selectMyFace('강아지상')">강아지상</button>
+            <button type="button" class="face-chip" data-val="고양이상" onclick="selectMyFace('고양이상')">고양이상</button>
+            <button type="button" class="face-chip" data-val="여우상" onclick="selectMyFace('여우상')">여우상</button>
+            <button type="button" class="face-chip" data-val="토끼상" onclick="selectMyFace('토끼상')">토끼상</button>
+            <button type="button" class="face-chip" data-val="곰돌이상" onclick="selectMyFace('곰돌이상')">곰돌이상</button>
+            <button type="button" class="face-chip" data-val="사슴상" onclick="selectMyFace('사슴상')">사슴상</button>
+            <button type="button" class="face-chip" data-val="공룡상" onclick="selectMyFace('공룡상')">공룡상</button>
+            <button type="button" class="face-chip selected" data-val="" onclick="selectMyFace('')">선택 안 함</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <span class="field-label">원하는 얼굴상 (중복 선택 가능)</span>
+          <div class="chip-wrap" id="want-face-chips">
+            <button type="button" class="face-chip" data-val="강아지상" onclick="toggleWantFace('강아지상')">강아지상</button>
+            <button type="button" class="face-chip" data-val="고양이상" onclick="toggleWantFace('고양이상')">고양이상</button>
+            <button type="button" class="face-chip" data-val="여우상" onclick="toggleWantFace('여우상')">여우상</button>
+            <button type="button" class="face-chip" data-val="토끼상" onclick="toggleWantFace('토끼상')">토끼상</button>
+            <button type="button" class="face-chip" data-val="곰돌이상" onclick="toggleWantFace('곰돌이상')">곰돌이상</button>
+            <button type="button" class="face-chip" data-val="사슴상" onclick="toggleWantFace('사슴상')">사슴상</button>
+            <button type="button" class="face-chip" data-val="공룡상" onclick="toggleWantFace('공룡상')">공룡상</button>
+            <button type="button" class="face-chip selected" data-val="상관없음" onclick="toggleWantFace('상관없음')">상관없음</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="h-title">대화 성향 8문항</h2>
+        <p class="h-caption" style="margin:-8px 0 12px;">1~5점 중 평소 나에 가까운 숫자를 눌러 주세요.</p>
+        <div id="survey-container"></div>
+      </div>
+
+      <div class="section-tight">
+        <label class="toggle-row">
+          <div>
+            <div class="toggle-text">(필수) 매칭 정보 제공 동의</div>
+            <div class="toggle-sub">닉네임·학교·학과·성향 응답이 매칭 상대에게 일부 표시됩니다</div>
+          </div>
+          <input type="checkbox" id="f-consent" required>
+        </label>
+      </div>
+
+      <button type="submit" id="btn-submit" class="btn btn-primary" style="margin-top:4px;">오픈 이벤트 무료 신청</button>
+    </form>
+  </section>
+
+  <!-- GUIDE -->
+  <section id="view-guide" class="view">
+    <div class="section">
+      <h2 class="h-title">이렇게 진행돼요</h2>
+      <div class="step-item">
+        <span class="step-num">1</span>
+        <div>
+          <div class="step-title">신청서 & 8문항 작성</div>
+          <div class="step-desc">닉네임, 학교·학과, 원하는 인원(1:1·2:2·3:3)과 대화 성향을 1분 만에 입력해요.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <span class="step-num">2</span>
+        <div>
+          <div class="step-title">겹침 없는 알고리즘 매칭</div>
+          <div class="step-desc">이전 회차 중복·같은 학과 겹침을 제외하고 성향 유사도가 높은 조합으로 연결해요.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <span class="step-num">3</span>
+        <div>
+          <div class="step-title">결과 안내 & 상호 수락</div>
+          <div class="step-desc">양쪽이 모두 수락한 경우에만 다음 단계로 연결돼서 부담이 없어요.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-tight" style="padding:18px 20px;">
+      <div style="font-size:14px;font-weight:700;margin-bottom:6px;">안내 사항</div>
+      <div style="font-size:13.5px;color:var(--ink-2);line-height:1.55;">
+        · 오픈 이벤트 기간에는 신청비 없이 무료로 운영돼요.<br>
+        · 닉네임과 대화 성향 외 민감한 정보는 수집하지 않아요.<br>
+        · 신청 완료 후 수정이 필요하면 같은 닉네임으로 다시 문의해 주세요.
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-nav" aria-label="하단 메뉴">
+  <div class="nav-inner">
+    <button class="nav-btn active" data-tab="home" onclick="goTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
+      <span>홈</span>
+    </button>
+    <button class="nav-btn" data-tab="apply" onclick="goTab('apply')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>신청</span>
+    </button>
+    <button class="nav-btn" data-tab="guide" onclick="goTab('guide')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
+      <span>안내</span>
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://kyicgoztbzqachucvzct.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_N1dn84fu9ocGL5hsjPVUmQ_UZOkVyLu';
+const sb = (window.supabase && window.supabase.createClient)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+  : null;
+
+const QUESTIONS = [
+  { id: 'q1', label: '갈등이 생겼을 때', left: '시간 두고 정리', right: '바로 대화로 풀기' },
+  { id: 'q2', label: '대화 템포', left: '차분한 경청형', right: '빠른 티키타카' },
+  { id: 'q3', label: '선호하는 첫 만남', left: '조용한 카페·산책', right: '활기찬 액티비티' },
+  { id: 'q4', label: '평소 연락 빈도', left: '각자 시간 존중', right: '수시로 일상 공유' },
+  { id: 'q5', label: '주말 보내는 법', left: '집·동네 휴식', right: '외출·새로운 곳' },
+  { id: 'q6', label: '고민 상담 반응', left: '따뜻한 공감 먼저', right: '현실적 해결책 먼저' },
+  { id: 'q7', label: '소비·데이트 취향', left: '가성비 실속파', right: '특별한 경험 중시' },
+  { id: 'q8', label: '사회 이슈 대화', left: '가볍게 일상 위주', right: '존중하며 토론 OK' }
+];
+
+let selectedGender = 'M';
+let selectedMode = '1:1';
+let selectedUserType = 'student';
+let selectedTargets = new Set(['student', 'non_student']);
+let selectedMyFace = '';
+let selectedWantFaces = new Set(['상관없음']);
+let selectedPhotoData = '';
+let surveyVals = [3,3,3,3,3,3,3,3];
+
+function goTab(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function pickModeAndApply(mode) {
+  selectChip('mode', mode);
+  resetApplyView();
+  goTab('apply');
+}
+
+function filterKoreanNick(el) {
+  const cleaned = el.value.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ]/g, '');
+  if (el.value !== cleaned) el.value = cleaned;
+}
+
+function selectMyFace(val) {
+  selectedMyFace = val;
+  document.getElementById('my-face-chips').querySelectorAll('.face-chip').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.val === val);
+  });
+}
+
+function toggleWantFace(val) {
+  if (val === '상관없음') {
+    selectedWantFaces = new Set(['상관없음']);
+  } else {
+    selectedWantFaces.delete('상관없음');
+    if (selectedWantFaces.has(val)) {
+      selectedWantFaces.delete(val);
+      if (selectedWantFaces.size === 0) selectedWantFaces.add('상관없음');
+    } else {
+      selectedWantFaces.add(val);
+    }
+  }
+  document.getElementById('want-face-chips').querySelectorAll('.face-chip').forEach(btn => {
+    btn.classList.toggle('selected', selectedWantFaces.has(btn.dataset.val));
+  });
+}
+
+function handlePhotoPick(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 420;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      selectedPhotoData = canvas.toDataURL('image/jpeg', 0.62);
+      const prev = document.getElementById('photo-preview');
+      prev.src = selectedPhotoData;
+      prev.style.display = 'block';
+      document.getElementById('btn-photo-clear').style.display = 'inline-flex';
+      showToast('사진이 첨부되었어요!');
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearPhoto() {
+  selectedPhotoData = '';
+  document.getElementById('f-photo').value = '';
+  document.getElementById('photo-preview').style.display = 'none';
+  document.getElementById('photo-preview').src = '';
+  document.getElementById('btn-photo-clear').style.display = 'none';
+}
+
+function toggleAvoidSchool() {
+  const on = document.getElementById('f-avoid-school').checked;
+  document.getElementById('student-fields').style.display = on ? 'block' : 'none';
+}
+
+function onCustomSelect(kind) {
+  const sel = document.getElementById(`f-${kind}-select`);
+  const inp = document.getElementById(`f-${kind}-custom`);
+  inp.style.display = sel.value === '__custom__' ? 'block' : 'none';
+  if (sel.value !== '__custom__') inp.value = '';
+}
+
+function selectUserType(val) {
+  selectedUserType = val;
+  document.getElementById('usertype-chips').querySelectorAll('.seg-btn').forEach(c => {
+    c.classList.toggle('selected', c.dataset.val === val);
+  });
+  const isStu = val === 'student';
+  document.getElementById('student-section').style.display = isStu ? 'block' : 'none';
+  document.getElementById('nonstudent-fields').style.display = isStu ? 'none' : 'grid';
+  if (isStu) toggleAvoidSchool();
+}
+
+function toggleTarget(val) {
+  if (selectedTargets.has(val)) {
+    if (selectedTargets.size === 1) {
+      showToast('최소 1개 이상 선택해 주세요.');
+      return;
+    }
+    selectedTargets.delete(val);
+  } else {
+    selectedTargets.add(val);
+  }
+  document.getElementById('target-chips').querySelectorAll('.multi-btn').forEach(btn => {
+    const on = selectedTargets.has(btn.dataset.val);
+    btn.classList.toggle('selected', on);
+    btn.querySelector('.chk').textContent = on ? '✓' : '+';
+  });
+}
+
+function selectChip(group, val) {
+  if (group === 'gender') selectedGender = val;
+  if (group === 'mode') selectedMode = val;
+  document.getElementById(group + '-chips').querySelectorAll('.seg-btn').forEach(c => {
+    c.classList.toggle('selected', c.dataset.val === val);
+  });
+}
+
+function renderSurvey() {
+  document.getElementById('survey-container').innerHTML = QUESTIONS.map((q, idx) => `
+    <div class="q-item">
+      <div class="q-label">${idx + 1}. ${q.label}</div>
+      <div class="q-ends"><span>${q.left}</span><span>${q.right}</span></div>
+      <div class="likert">
+        ${[1,2,3,4,5].map(n => `
+          <button type="button" class="likert-btn ${surveyVals[idx] === n ? 'selected' : ''}" onclick="setSurvey(${idx},${n})">${n}</button>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function setSurvey(idx, val) {
+  surveyVals[idx] = val;
+  renderSurvey();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function resetApplyView() {
+  document.getElementById('apply-done').style.display = 'none';
+  document.getElementById('apply-form').style.display = 'block';
+  document.getElementById('apply-error').style.display = 'none';
+}
+
+async function handleApply(e) {
+  e.preventDefault();
+  const err = document.getElementById('apply-error');
+  const btn = document.getElementById('btn-submit');
+  err.style.display = 'none';
+
+  const nick = document.getElementById('f-nick').value.trim();
+  const age = Number(document.getElementById('f-age').value);
+  const isStu = selectedUserType === 'student';
+  const avoidSchool = isStu ? document.getElementById('f-avoid-school').checked : false;
+  const avoidMajor = (isStu && avoidSchool) ? document.getElementById('f-avoid-major').checked : false;
+
+  const schoolSel = document.getElementById('f-school-select').value;
+  const rawSchool = schoolSel === '__custom__' ? document.getElementById('f-school-custom').value.trim() : schoolSel;
+  const majorSel = document.getElementById('f-major-select').value;
+  const rawMajor = majorSel === '__custom__' ? document.getElementById('f-major-custom').value.trim() : majorSel;
+
+  const commonRegion = document.getElementById('f-common-region').value;
+  const rawJob = document.getElementById('f-job').value.trim();
+  const school = isStu ? (avoidSchool ? rawSchool : '대학생') : ('[비대학생] ' + (commonRegion || '지역 미입력'));
+  const major = isStu ? (avoidSchool ? rawMajor : '미지정') : (rawJob || '직장인·일반');
+  const rawBio = document.getElementById('f-bio').value.trim() || '서로 존중하며 편하게 대화하고 싶어요.';
+  const targets = Array.from(selectedTargets);
+  const heightVal = document.getElementById('f-height').value ? Number(document.getElementById('f-height').value) : null;
+  const weightVal = document.getElementById('f-weight').value ? Number(document.getElementById('f-weight').value) : null;
+  const wantFacesArr = Array.from(selectedWantFaces);
+  const metaObj = {
+    t: selectedUserType,
+    wt: targets,
+    r: commonRegion,
+    h: heightVal,
+    w: weightVal,
+    mf: selectedMyFace || '',
+    wf: wantFacesArr,
+    p: selectedPhotoData || ''
+  };
+  const metaTag = `[[SAI2:${JSON.stringify(metaObj)}]]`;
+  const bio = `${rawBio} ${metaTag}`;
+  const consent = document.getElementById('f-consent').checked;
+
+  if (!nick || !/^[가-힣]+$/.test(nick)) {
+    err.textContent = '닉네임은 완성된 한글만 입력할 수 있어요. (예: 따뜻한라떼)';
+    err.style.display = 'block';
+    return;
+  }
+  if (isStu && avoidSchool && (!rawSchool || !rawMajor)) {
+    err.textContent = '같은 대학 만나기 싫음 옵션을 켰다면 대학교와 학과를 선택해 주세요.';
+    err.style.display = 'block';
+    return;
+  }
+  if (!commonRegion) {
+    err.textContent = '만남 희망 지역을 선택해 주세요.';
+    err.style.display = 'block';
+    return;
+  }
+  if (targets.length === 0 || !consent) {
+    err.textContent = '매칭 희망 대상과 정보 제공 동의를 확인해 주세요.';
+    err.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '접수 중…';
+
+  try {
+    if (!sb) throw new Error('일시적인 연결 오류가 발생했어요.');
+    const row = {
+      id: 'u' + Date.now(),
+      nick,
+      gender: selectedGender,
+      age,
+      school,
+      major,
+      mode: selectedMode,
+      avoid_major: avoidMajor,
+      avoid_school: avoidSchool,
+      bio,
+      scores: [...surveyVals],
+      is_demo: false
+    };
+    const { error } = await sb.from('applicants').insert(row);
+    if (error) throw error;
+
+    document.getElementById('done-nick').textContent = nick;
+    document.getElementById('apply-form').reset();
+    surveyVals = [3,3,3,3,3,3,3,3];
+    renderSurvey();
+    selectChip('gender', 'M');
+    selectChip('mode', '1:1');
+    selectUserType('student');
+    selectMyFace('');
+    selectedWantFaces = new Set(['상관없음']);
+    document.getElementById('want-face-chips').querySelectorAll('.face-chip').forEach(btn => {
+      btn.classList.toggle('selected', btn.dataset.val === '상관없음');
+    });
+    clearPhoto();
+    selectedTargets = new Set(['student', 'non_student']);
+    document.getElementById('target-chips').querySelectorAll('.multi-btn').forEach(btn => {
+      btn.classList.add('selected');
+      btn.querySelector('.chk').textContent = '✓';
+    });
+    document.getElementById('apply-form').style.display = 'none';
+    document.getElementById('apply-done').style.display = 'block';
+    showToast('신청이 접수되었어요!');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (ex) {
+    err.textContent = '신청 접수에 실패했어요. 잠시 후 다시 시도해 주세요.';
+    err.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '오픈 이벤트 무료 신청';
+  }
+}
+
+renderSurvey();
+</script>
+</body>
+</html>
