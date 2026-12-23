@@ -927,6 +927,8 @@ function parseSaiMeta(u) {
   let mbti = '';
   let traits = [];
   let wantUnivs = [];
+  let matchedFlag = String(u.matched_flag || 'N').toUpperCase() === 'Y' ? 'Y' : 'N';
+  let matchedAt = u.matched_at || '';
   let friend = null;
   let height = null;
   let weight = null;
@@ -945,6 +947,8 @@ function parseSaiMeta(u) {
       if (obj.mbti) mbti = String(obj.mbti);
       if (Array.isArray(obj.tr)) traits = obj.tr;
       if (Array.isArray(obj.wu)) wantUnivs = obj.wu;
+      if (obj.mf === 'Y') matchedFlag = 'Y';
+      if (obj.ma) matchedAt = String(obj.ma);
       if (obj.h) height = Number(obj.h);
       if (obj.w) weight = Number(obj.w);
       if (obj.p) photo = String(obj.p);
@@ -966,7 +970,7 @@ function parseSaiMeta(u) {
   }
   const hasPriority = !!(height && weight && photo);
   const priorityScore = (height ? 1 : 0) + (weight ? 1 : 0) + (photo ? 2 : 0);
-  return { userType, targets, region, insta, mbti, traits, wantUnivs, friend, height, weight, myFace, wantFaces, photo, hasPriority, priorityScore, cleanBio };
+  return { userType, targets, region, insta, mbti, traits, wantUnivs, matchedFlag, matchedAt, friend, height, weight, myFace, wantFaces, photo, hasPriority, priorityScore, cleanBio };
 }
 function formatUserTypeLabel(t) {
   return t === 'non_student' ? '대학생 아님' : '대학생';
@@ -1286,6 +1290,10 @@ function renderDbTable() {
               <div><strong>${schoolDisp}</strong> · ${u.major} · ${bodyStats}</div>
               ${meta.insta ? `<div style="margin-top:2px;"><a href="https://instagram.com/${meta.insta}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700;text-decoration:none;">@${meta.insta}</a> <span style="font-size:12px;color:var(--ink-3);">(@s_ai.x1 DM 초대용)</span></div>` : ''}
               ${(meta.mbti || (meta.traits && meta.traits.length)) ? `<div style="margin-top:2px;color:var(--ink);font-size:13px;"><strong>${meta.mbti || 'MBTI 미선택'}</strong>${meta.traits && meta.traits.length ? ' · ' + meta.traits.join(', ') : ''}</div>` : ''}
+              ${meta.matchedFlag === 'Y' ? (() => {
+                const daysLeft = meta.matchedAt ? Math.max(0, Math.ceil((new Date(meta.matchedAt).getTime() + 7*86400000 - Date.now()) / 86400000)) : 7;
+                return `<div style="margin-top:3px;"><span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11.5px;font-weight:700;">매칭됨 Y · ${daysLeft === 0 ? '삭제 예정' : daysLeft + '일 뒤 자동삭제'}</span></div>`;
+              })() : `<div style="margin-top:3px;"><span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#f3f4f6;color:#6b7280;font-size:11.5px;font-weight:600;">대기 N</span></div>`}
               ${(meta.wantUnivs && meta.wantUnivs.length) ? `<div style="margin-top:2px;color:var(--ink-2);font-size:12.5px;">희망 대학: <strong>${meta.wantUnivs.join(', ')}</strong></div>` : ''}
               ${meta.friend ? `<div style="margin-top:3px;padding:6px 8px;border-radius:8px;background:#eef6ff;color:#1d4ed8;font-size:12.5px;"><strong>동반 친구</strong> ${meta.friend.nick} (${meta.friend.age}세) · <a href="https://instagram.com/${meta.friend.ig}" target="_blank" rel="noopener" style="color:#1d4ed8;font-weight:700;">@${meta.friend.ig}</a></div>` : ''}
               <div style="margin-top:2px;">${meta.cleanBio || '-'}</div>
@@ -1300,7 +1308,7 @@ function renderDbTable() {
 
 function downloadDbCsv() {
   const rows = getFilteredDbRows();
-  const header = ['id','nick','instagram','gender','age','user_type','target_types','region','school_or_region','major_or_job','mode','height_cm','weight_kg','want_univs','mbti','traits','friend_info','has_photo','priority','avoid_major','avoid_school','bio','scores','is_demo'];
+  const header = ['id','nick','instagram','gender','age','user_type','target_types','region','school_or_region','major_or_job','mode','height_cm','weight_kg','want_univs','matched_flag','matched_at','mbti','traits','friend_info','has_photo','priority','avoid_major','avoid_school','bio','scores','is_demo'];
   const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const lines = [header.join(',')];
   rows.forEach(u => {
@@ -1311,7 +1319,7 @@ function downloadDbCsv() {
       formatTargetsLabel(meta.targets),
       meta.region || '',
       String(u.school || '').replace('[비대학생] ', ''),
-      u.major, u.mode, meta.height || '', meta.weight || '', (meta.wantUnivs || []).join('|'), meta.mbti || '', (meta.traits || []).join('|'), meta.friend ? `${meta.friend.nick}(${meta.friend.age})/@${meta.friend.ig}` : '', meta.photo ? 'Y' : 'N', meta.hasPriority ? '우선' : '후순위', u.avoidMajor, u.avoidSchool,
+      u.major, u.mode, meta.height || '', meta.weight || '', (meta.wantUnivs || []).join('|'), meta.matchedFlag || 'N', meta.matchedAt || '', meta.mbti || '', (meta.traits || []).join('|'), meta.friend ? `${meta.friend.nick}(${meta.friend.age})/@${meta.friend.ig}` : '', meta.photo ? 'Y' : 'N', meta.hasPriority ? '우선' : '후순위', u.avoidMajor, u.avoidSchool,
       meta.cleanBio,
       Array.isArray(u.scores) ? u.scores.join('|') : '',
       u.isDemo ? 'demo' : 'real'
@@ -1804,6 +1812,59 @@ syncFromSupabase().then(() => {
   const lastTab = sessionStorage.getItem('sai_active_tab');
   if (lastTab && document.getElementById('view-' + lastTab)) goTab(lastTab);
 });
+</script>
+<script>
+async function markApplicantsMatched(matchedIds) {
+  if (!matchedIds || !matchedIds.length) return;
+  const nowIso = new Date().toISOString();
+  const list = (typeof stateApplicants !== 'undefined' ? stateApplicants : []);
+  for (const id of matchedIds) {
+    const u = list.find(x => x.id === id);
+    if (!u) continue;
+    u.matched_flag = 'Y';
+    u.matched_at = nowIso;
+    const rawBio = String(u.bio || '');
+    let nextBio = rawBio;
+    const m3 = rawBio.match(/\[\[SAI3:(\{[\s\S]*\})\]\]/);
+    if (m3) {
+      try {
+        const obj = JSON.parse(m3[1]);
+        obj.mf = 'Y';
+        obj.ma = nowIso;
+        nextBio = `[[SAI3:${JSON.stringify(obj)}]]`;
+      } catch (_) {}
+    } else {
+      nextBio = `[[SAI3:${JSON.stringify({ mf: 'Y', ma: nowIso })}]]`;
+    }
+    u.bio = nextBio;
+    if (typeof sb !== 'undefined' && sb && typeof dbMode !== 'undefined' && dbMode === 'supabase') {
+      try {
+        await sb.from('applicants').update({ bio: nextBio }).eq('id', id);
+      } catch (_) {}
+      try {
+        await sb.from('applicants').update({ matched_flag: 'Y', matched_at: nowIso }).eq('id', id);
+      } catch (_) {}
+    }
+  }
+}
+
+async function purgeExpiredMatched() {
+  if (typeof sb === 'undefined' || !sb || typeof dbMode === 'undefined' || dbMode !== 'supabase') return;
+  const list = (typeof stateApplicants !== 'undefined' ? stateApplicants : []);
+  const cutoff = Date.now() - 7 * 86400000;
+  const expired = list.filter(u => {
+    const meta = parseSaiMeta(u);
+    return meta.matchedFlag === 'Y' && meta.matchedAt && new Date(meta.matchedAt).getTime() <= cutoff;
+  });
+  for (const u of expired) {
+    try {
+      await sb.from('applicants').delete().eq('id', u.id);
+    } catch (_) {}
+  }
+}
+
+// Run automatic cleanup check shortly after admin load
+setTimeout(() => { purgeExpiredMatched(); }, 2500);
 </script>
 </body>
 </html>

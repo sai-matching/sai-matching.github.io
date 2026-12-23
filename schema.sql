@@ -124,3 +124,17 @@ on conflict (id) do nothing;
 --   add column if not exists my_face text,
 --   add column if not exists want_faces text[],
 --   add column if not exists photo_data text;
+
+
+-- [선택 · 매칭 완료(Y) 표시 및 7일 뒤 자동 삭제]
+alter table public.applicants
+  add column if not exists matched_flag text not null default 'N',
+  add column if not exists matched_at timestamptz;
+
+-- Supabase SQL Editor에서 pg_cron 확장 사용 시 매일 새벽 4시 7일 경과 매칭(Y) 자동 삭제
+-- create extension if not exists pg_cron;
+-- select cron.schedule(
+--   'delete-matched-after-7days',
+--   '0 19 * * *', -- UTC 19:00 = KST 04:00
+--   $$delete from public.applicants where matched_flag = 'Y' and matched_at <= now() - interval '7 days';$$
+-- );
