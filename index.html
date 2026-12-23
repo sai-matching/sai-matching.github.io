@@ -1302,6 +1302,36 @@ async function handleApply(e) {
 
   try {
     if (!sb) throw new Error('연결 오류');
+
+    // 친구 동반 신청 시 Supabase DB에서 친구(닉네임·나이·인스타 아이디) 기신청 여부 검증
+    if (withFriend) {
+      const { data: rows, error: fErr } = await sb
+        .from('applicants')
+        .select('nick, age, bio')
+        .eq('nick', frNick)
+        .eq('age', frAge);
+      if (fErr) throw fErr;
+      const targetIg = frInsta.toLowerCase();
+      const foundFriend = (rows || []).some(r => {
+        const raw = String(r.bio || '');
+        const m3 = raw.match(/\[\[SAI3:(\{[\s\S]*\})\]\]/);
+        const m2 = raw.match(/\[\[SAI2:(\{[\s\S]*\})\]\]/);
+        let ig = '';
+        try {
+          if (m3) ig = String(JSON.parse(m3[1]).ig || '');
+          else if (m2) ig = String(JSON.parse(m2[1]).ig || '');
+        } catch (_) {}
+        return ig.replace(/^@+/, '').toLowerCase() === targetIg;
+      });
+      if (!foundFriend) {
+        err.textContent = '먼저 신청한 친구 정보를 찾을 수 없어요! 친구분이 닉네임·나이·인스타 아이디 그대로 먼저 신청을 마쳐야 함께 신청할 수 있어요.';
+        err.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = '3:3 무료 신청하기';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+    }
     const metaObj = {
       t: 'student',
       ig: instaId,
