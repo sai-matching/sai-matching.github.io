@@ -987,6 +987,10 @@ textarea { min-height: 76px; resize: vertical; }
             <button type="button" class="face-chip" data-val="계획적" onclick="toggleTrait('계획적')">계획적</button>
             <button type="button" class="face-chip" data-val="즉흥적" onclick="toggleTrait('즉흥적')">즉흥적</button>
           </div>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <input class="input" id="f-trait-custom" maxlength="14" placeholder="직접 입력 (예: 수다좋아함, 장난기, 진지함)" style="flex:1;height:42px;font-size:14px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomTrait();}">
+            <button type="button" class="btn btn-gray" style="width:auto;padding:0 16px;height:42px;font-size:13.5px;white-space:nowrap;" onclick="addCustomTrait()">추가</button>
+          </div>
         </div>
       </div>
 
@@ -1174,6 +1178,31 @@ function toggleUniv(val) {
   });
 }
 
+
+function addCustomTrait() {
+  const inp = document.getElementById('f-trait-custom');
+  const raw = (inp.value || '').trim().replace(/\s+/g, '');
+  if (!raw) return;
+  if (raw.length > 12) { showToast('성격 키워드는 12자 이내로 입력해 주세요.'); return; }
+  const wrap = document.getElementById('trait-chips');
+  if (!selectedTraits.has(raw)) {
+    selectedTraits.add(raw);
+    const exists = Array.from(wrap.querySelectorAll('.face-chip')).find(b => b.dataset.val === raw);
+    if (exists) {
+      exists.classList.add('selected');
+    } else {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'face-chip selected custom-trait';
+      btn.dataset.val = raw;
+      btn.textContent = raw + ' ×';
+      btn.onclick = () => { selectedTraits.delete(raw); btn.remove(); };
+      wrap.appendChild(btn);
+    }
+  }
+  inp.value = '';
+}
+
 function toggleTrait(val) {
   if (selectedTraits.has(val)) selectedTraits.delete(val);
   else selectedTraits.add(val);
@@ -1352,6 +1381,7 @@ async function handleApply(e) {
     selectedTraits = new Set();
     selectedUnivs = new Set(['상관없음']);
     document.getElementById('univ-chips').querySelectorAll('.face-chip').forEach(b => b.classList.toggle('selected', b.dataset.val === '상관없음'));
+    document.getElementById('trait-chips').querySelectorAll('.custom-trait').forEach(b => b.remove());
     document.getElementById('trait-chips').querySelectorAll('.face-chip').forEach(b => b.classList.remove('selected'));
     toggleAvoidMajor();
     toggleFriend();
