@@ -668,7 +668,7 @@ textarea { min-height: 76px; resize: vertical; }
 </div>
 <script>
 const ADMIN_USER = 'admin';
-const ADMIN_PW_HASH = '634f500286a5e3efb85eb8c1fcc1bd472c2b69e4ce986528f417d35f81d1d9c4';
+const ADMIN_PW_HASH = 'c63936187f70124bebc20317b04b740ecab87d5be64732e2c9c08118696c7ba0';
 async function sha256Hex(str) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
