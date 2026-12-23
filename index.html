@@ -864,24 +864,6 @@ textarea { min-height: 76px; resize: vertical; }
           </div>
         </div>
 
-        <div class="field">
-          <label class="field-label" for="f-region">만남 희망 지역 (경남권)</label>
-          <select class="input" id="f-region" required>
-            <option value="">지역 선택</option>
-            <option value="창원">창원</option>
-            <option value="마산">마산</option>
-            <option value="진해">진해</option>
-            <option value="진주">진주</option>
-            <option value="김해">김해</option>
-            <option value="거제">거제</option>
-            <option value="양산">양산</option>
-            <option value="통영">통영</option>
-            <option value="밀양">밀양</option>
-            <option value="사천">사천</option>
-            <option value="경남 기타">경남 기타</option>
-          </select>
-        </div>
-
         <label class="toggle-row" style="margin-bottom:8px;">
           <div>
             <div class="toggle-text">같은 학과 만나기 싫음</div>
@@ -1142,8 +1124,6 @@ const sb = (window.supabase && window.supabase.createClient)
 
 let selectedGender = 'M';
 let selectedTraits = new Set();
-    selectedUnivs = new Set(['상관없음']);
-    document.getElementById('univ-chips').querySelectorAll('.face-chip').forEach(b => b.classList.toggle('selected', b.dataset.val === '상관없음'));
 let selectedUnivs = new Set(['상관없음']);
 let selectedPhotoData = '';
 
@@ -1263,7 +1243,7 @@ async function handleApply(e) {
 
   const nick = document.getElementById('f-nick').value.trim();
   const age = Number(document.getElementById('f-age').value);
-  const region = document.getElementById('f-region').value;
+  const region = '경남권';
   const avoidMajor = document.getElementById('f-avoid-major').checked;
   const rawMajor = document.getElementById('f-major-input').value.trim();
   const instaId = document.getElementById('f-insta').value.trim().replace(/^@+/, '');
@@ -1278,11 +1258,6 @@ async function handleApply(e) {
 
   if (!nick || !/^[가-힣]+$/.test(nick)) {
     err.textContent = '닉네임은 완성된 한글만 입력할 수 있어요.';
-    err.style.display = 'block';
-    return;
-  }
-  if (!region) {
-    err.textContent = '만남 희망 지역(경남권)을 선택해 주세요.';
     err.style.display = 'block';
     return;
   }
